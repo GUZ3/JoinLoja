@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Design tokens — altere aqui para re-tematizar a loja inteira
+   ========================================================================== */
+:root{
+  --primary:#0A7FD6;
+  --primary-dark:#0866B0;
+  --primary-light:#E6F4FD;
+  --topbar:#111111;
+  --white:#fff;
+  --text:#173746;
+  --text-muted:#6B7280;
+  --border:#E5E7EB;
+  --bg:#F9FAFB;
+  --card-bg:#fff;
+  --success:#22C55E;
+  --danger:#EF4444;
+  --warning:#F59E0B;
+
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+
+  --shadow-sm:0 2px 8px rgba(17,17,17,.06);
+  --shadow-md:0 8px 24px rgba(17,17,17,.10);
+  --shadow-lg:0 16px 40px rgba(17,17,17,.16);
+
+  --topbar-h:60px;
+  --navbar-h:48px;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;}
+a{text-decoration:none;color:inherit;}
+button{font-family:inherit;}
+ul{list-style:none;}
+img{max-width:100%;display:block;}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Loja online">
+<meta name="theme-color" content="#0A7FD6">
+<title>Carregando loja...</title>
+<link rel="icon" id="favicon" href="assets/marca/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/comum/comum.css">
+
+<!-- Esta mesma página serve TODAS as lojas: loja.html?loja=<slug> -->
+<link rel="stylesheet" href="assets/loja/css/variables.css">
+<link rel="stylesheet" href="assets/loja/css/layout.css">
+<link rel="stylesheet" href="assets/loja/css/components.css">
+<link rel="stylesheet" href="assets/loja/css/pages.css">
+<link rel="stylesheet" href="assets/comum/experiencia.css">
+<link rel="stylesheet" href="assets/comum/opcoes.css">
+</head>
+<body class="jl-store">
+<a class="jl-skip" href="#app">Pular para os produtos</a>
+
+<div id="layout-top"></div>
+<main id="app"><div class="loading-screen"><i class="fa-solid fa-circle-notch fa-spin"></i> Carregando loja...</div></main>
+<div id="layout-bottom"></div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/comum/comum.js"></script>
+<script src="assets/comum/experiencia.js"></script>
+<script src="assets/comum/conta.js"></script>
+<script src="assets/loja/js/utils.js"></script>
+<script src="assets/loja/js/api.js"></script>
+<script src="assets/loja/js/data.js"></script>
+<script src="assets/loja/js/state.js"></script>
+<script src="assets/loja/js/components.js"></script>
+<script src="assets/loja/js/actions.js"></script>
+<script src="assets/loja/js/layout.js"></script>
+<script src="assets/loja/js/router.js"></script>
+
+<script src="assets/loja/js/pages/home.js"></script>
+<script src="assets/loja/js/pages/categoria.js"></script>
+<script src="assets/loja/js/pages/produto.js"></script>
+<script src="assets/loja/js/pages/carrinho.js"></script>
+<script src="assets/loja/js/pages/checkout.js"></script>
+<script src="assets/loja/js/pages/auth.js"></script>
+<script src="assets/loja/js/pages/conta.js"></script>
+<script src="assets/loja/js/pages/favoritos.js"></script>
+<script src="assets/loja/js/pages/static.js"></script>
+
+<script src="assets/loja/js/main.js"></script>
+</body>
+</html>

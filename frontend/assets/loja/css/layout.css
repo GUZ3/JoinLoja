@@ -1,0 +1,107 @@
+/* ==========================================================================
+   LAYOUT — cabeçalho, navegação, rodapé, menu mobile
+   ========================================================================== */
+
+/* ---------- Topbar ---------- */
+.topbar{background:var(--topbar);color:#fff;padding:0 24px;height:var(--topbar-h);display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:200;}
+.topbar-logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0;}
+.topbar-logo img{height:30px;width:auto;display:block;}
+.topbar-logo-fallback{font-size:18px;font-weight:800;letter-spacing:1px;white-space:nowrap;}
+.hamburger{display:none;background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:6px;}
+.topbar-search{flex:1;max-width:420px;position:relative;}
+.topbar-search input{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:9px 16px 9px 36px;font-size:13px;color:#fff;outline:none;}
+.topbar-search input::placeholder{color:rgba(255,255,255,.5);}
+.topbar-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.5);font-size:13px;}
+.topbar-actions{display:flex;align-items:center;gap:20px;margin-left:auto;flex-shrink:0;}
+.topbar-btn{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;cursor:pointer;font-size:10px;font-weight:500;background:none;border:none;position:relative;}
+.topbar-btn i{font-size:18px;}
+.topbar-btn:hover{color:rgba(255,255,255,.75);}
+.cart-badge{position:absolute;top:-4px;right:-8px;background:var(--primary);color:#fff;border-radius:50%;min-width:16px;height:16px;padding:0 3px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.cart-badge.hidden{display:none;}
+.user-greeting{font-size:10px;font-weight:600;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ---------- Navbar / dropdowns ----------
+   Sem overflow na barra: antes ela tinha overflow-x:auto, que CORTAVA o menu suspenso
+   (ele abria, mas ficava invisível atrás do banner). Agora as categorias quebram linha se faltar espaço. */
+.navbar{background:#fff;border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;flex-wrap:wrap;position:relative;z-index:150;}
+.nav-item{font-size:13px;font-weight:500;color:var(--text-muted);white-space:nowrap;display:flex;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.nav-link{padding:14px 6px 14px 12px;color:inherit;display:flex;align-items:center;gap:6px;}
+.nav-item:not(.nav-dropdown) .nav-link{padding-right:12px;}
+.nav-caret{background:none;border:none;color:inherit;cursor:pointer;padding:14px 10px 14px 4px;font-size:10px;}
+.nav-item:hover,.nav-item.open,.nav-item.current{color:var(--primary);}
+.nav-item.open,.nav-item.current{border-bottom-color:var(--primary);}
+.nav-item.current .nav-link{font-weight:700;}
+.nav-dropdown{position:relative;}
+.nav-dropdown-menu{position:absolute;top:100%;left:0;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 0;min-width:200px;box-shadow:var(--shadow-md);display:none;z-index:160;white-space:normal;}
+.nav-dropdown-menu.to-left{left:auto;right:0;}
+.nav-dropdown-menu.open{display:block;}
+.nav-dropdown .nav-caret i{transition:transform .2s;}
+.nav-dropdown.open .nav-caret i{transform:rotate(180deg);}
+/* no computador o menu também abre ao passar o mouse */
+@media (hover:hover) and (pointer:fine){
+  .nav-dropdown:hover .nav-dropdown-menu{display:block;}
+  .nav-dropdown:hover{color:var(--primary);}
+}
+.nav-dropdown-menu a{display:block;padding:9px 16px;font-size:13px;color:var(--text);transition:.1s;}
+.nav-dropdown-menu a:hover{background:var(--bg);color:var(--primary);}
+.nav-dropdown-menu .dd-all{font-weight:700;border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:10px;}
+
+/* mobile drawer */
+.mobile-drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:299;display:none;}
+.mobile-drawer-overlay.open{display:block;}
+.mobile-drawer{position:fixed;top:0;left:-320px;width:300px;height:100%;background:#fff;z-index:300;transition:.3s;overflow-y:auto;}
+.mobile-drawer.open{left:0;}
+.mobile-drawer-head{padding:18px 20px;background:var(--topbar);color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.mobile-drawer-head button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;}
+.mobile-cat{border-bottom:1px solid var(--border);}
+.mobile-cat > summary{padding:14px 20px;font-size:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+.mobile-cat > summary::-webkit-details-marker{display:none;}
+.mobile-cat a{display:block;padding:10px 20px 10px 32px;font-size:13px;color:var(--text-muted);}
+.mobile-cat a:hover{color:var(--primary);}
+.mobile-search{position:relative;padding:14px 20px;border-bottom:1px solid var(--border);}
+.mobile-search i{position:absolute;left:32px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;}
+.mobile-search input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px 10px 34px;font-size:14px;font-family:inherit;outline:none;}
+.mobile-search input:focus{border-color:var(--primary);}
+.mobile-all{display:flex;align-items:center;gap:8px;padding:14px 20px;font-size:14px;font-weight:600;border-bottom:1px solid var(--border);}
+.mobile-all:hover{color:var(--primary);}
+.mobile-drawer-foot{padding:14px 20px;display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--text-muted);}
+.mobile-drawer{max-width:86vw;}
+
+/* ---------- Footer ---------- */
+.footer{background:#111;color:#fff;padding:44px 24px 22px;}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:32px;max-width:1200px;margin:0 auto;}
+.footer-title{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.footer-text{font-size:12px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:16px;}
+.footer-input-row{display:flex;gap:8px;}
+.footer-input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:9px 12px;font-size:12px;color:#fff;outline:none;min-width:0;}
+.footer-input::placeholder{color:rgba(255,255,255,.4);}
+.footer-btn{background:#fff;color:#111;border:none;border-radius:6px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.footer-btn:hover{background:#e6e6e6;}
+.footer-links a{display:block;font-size:13px;color:rgba(255,255,255,.6);margin-bottom:10px;cursor:pointer;}
+.footer-links a:hover{color:#fff;}
+.footer-social{display:flex;gap:10px;margin-top:4px;}
+.footer-social a{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;}
+.footer-social a:hover{background:var(--primary);}
+.payment-icons{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.pay-icon{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:4px 8px;font-size:9px;font-weight:700;color:rgba(255,255,255,.7);}
+.footer-trust{display:flex;gap:14px;margin-top:14px;font-size:11px;color:rgba(255,255,255,.5);align-items:center;}
+.footer-trust i{font-size:16px;}
+.footer-bottom{max-width:1200px;margin:28px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:rgba(255,255,255,.4);text-align:center;}
+
+/* pages that hide chrome */
+body[data-route="login"] .navbar,body[data-route="registro"] .navbar{display:none;}
+body[data-route="login"] .footer,body[data-route="registro"] .footer{display:none;}
+
+/* ---------- Topo no celular: nome longo da loja não empurra os ícones para fora da tela ---------- */
+@media(max-width:900px){
+  .topbar{padding:0 12px;gap:10px;}
+  .topbar-logo{min-width:0;flex:1;}
+  .topbar-logo img{max-width:100%;object-fit:contain;object-position:left center;}
+  .topbar-logo-fallback{overflow:hidden;text-overflow:ellipsis;font-size:16px;}
+  .topbar-actions{gap:14px;}
+}
+@media(max-width:420px){
+  .topbar-btn > span:not(.cart-badge){display:none;}
+  .topbar-btn i{font-size:19px;}
+  .topbar-actions{gap:16px;}
+}

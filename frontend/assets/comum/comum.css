@@ -1,0 +1,99 @@
+/* ==========================================================================
+   COMUM — estilos usados pelo painel E pela vitrine (ver comum.js).
+   A cor de destaque vem de --primary (a vitrine troca pela cor da loja).
+   ========================================================================== */
+
+/* ---------- Tela de login / cadastro (mesmo visual em todo o sistema) ---------- */
+.jl-auth{display:flex;min-height:calc(100vh - var(--topbar-h, 0px));background:#fff;color:#173746;color-scheme:light;
+  --jl-txt:#173746;--jl-muted:#6B7280;--jl-borda:#E5E7EB;}
+.jl-auth--cheia{min-height:100vh;min-height:100dvh;}
+.jl-auth-visual{flex:1;background:linear-gradient(135deg,#102A36 0%,#153343 50%,#102A36 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px;}
+.jl-auth-circulos{position:relative;width:min(400px,100%);height:420px;}
+.jl-auth-no{position:absolute;width:60px;height:60px;border-radius:50%;background:rgba(10,127,214,.2);background:color-mix(in srgb,var(--primary,#0A7FD6) 22%,transparent);border:1.5px solid rgba(10,127,214,.45);border-color:color-mix(in srgb,var(--primary,#0A7FD6) 50%,transparent);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);font-size:18px;animation:jl-flutuar 3s ease-in-out infinite;}
+.jl-auth-no:nth-child(1){top:4%;left:18%;}
+.jl-auth-no:nth-child(2){top:12%;left:58%;animation-delay:.3s;}
+.jl-auth-no:nth-child(3){top:34%;left:6%;animation-delay:.6s;}
+.jl-auth-no:nth-child(4){top:34%;left:62%;width:72px;height:72px;font-size:22px;animation-delay:.9s;}
+.jl-auth-no:nth-child(5){top:56%;left:26%;animation-delay:1.2s;}
+.jl-auth-no:nth-child(6){top:62%;left:58%;animation-delay:1.5s;}
+.jl-auth-no:nth-child(7){top:82%;left:12%;width:50px;height:50px;animation-delay:1.8s;}
+.jl-auth-no:nth-child(8){top:82%;left:64%;animation-delay:2.1s;}
+@keyframes jl-flutuar{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@media (prefers-reduced-motion:reduce){.jl-auth-no{animation:none;}}
+.jl-auth-marca{text-align:center;color:#fff;}
+.jl-auth-marca strong{display:block;font-size:24px;font-weight:900;letter-spacing:1px;}
+.jl-auth-marca span{font-size:13px;color:rgba(255,255,255,.6);}
+.jl-auth-marca-mobile{display:none;font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;margin-bottom:18px;}
+
+.jl-auth-lado{width:480px;max-width:100%;display:flex;align-items:center;justify-content:center;padding:40px 48px;background:#fff;}
+.jl-auth-caixa{width:100%;max-width:384px;}
+.jl-auth-titulo{font-size:28px;font-weight:800;margin-bottom:6px;line-height:1.2;color:var(--jl-txt);}
+.jl-auth-sub{font-size:14px;color:var(--jl-muted);margin-bottom:26px;}
+.jl-auth .form-group{margin-bottom:16px;}
+.jl-auth .form-label{font-size:13px;font-weight:600;margin-bottom:6px;display:block;color:var(--jl-txt);}
+.jl-auth .form-input{width:100%;border:1.5px solid var(--jl-borda);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--jl-txt);background:#fff;outline:none;transition:.2s;font-family:inherit;}
+.jl-auth .form-input:focus{border-color:var(--primary,#0A7FD6);box-shadow:0 0 0 3px rgba(10,127,214,.12);}
+.jl-auth-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#111;color:#fff;border:none;border-radius:8px;padding:13px;font-size:14px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:.2s;}
+.jl-auth-btn:hover{background:#2b2b2b;}
+.jl-auth-btn[disabled]{opacity:.55;cursor:not-allowed;}
+.jl-auth-erro{display:none;background:#FEE2E2;color:#991B1B;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px;}
+.jl-auth-erro.show{display:block;}
+.jl-auth-troca{text-align:center;font-size:13px;color:var(--jl-muted);margin-top:18px;}
+.jl-auth-troca a,.jl-auth-troca button{color:var(--primary,#0A7FD6);font-weight:600;cursor:pointer;background:none;border:none;font:inherit;font-weight:600;padding:0;}
+.jl-auth-separador{display:flex;align-items:center;gap:12px;color:var(--jl-muted);font-size:12px;margin:22px 0 14px;}
+.jl-auth-separador::before,.jl-auth-separador::after{content:'';flex:1;height:1px;background:var(--jl-borda);}
+.jl-auth-cartao{display:flex;align-items:center;gap:14px;border:1.5px solid var(--jl-borda);border-radius:12px;padding:14px 16px;color:var(--jl-txt);text-decoration:none;transition:.2s;}
+.jl-auth-cartao:hover{border-color:var(--primary,#0A7FD6);box-shadow:0 6px 18px rgba(17,17,17,.08);}
+.jl-auth-cartao > i:first-child{width:40px;height:40px;border-radius:10px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.jl-auth-cartao span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.jl-auth-cartao strong{font-size:14px;}
+.jl-auth-cartao small{font-size:12px;color:var(--jl-muted);}
+.jl-auth-cartao > i:last-child{color:var(--jl-muted);}
+.jl-auth-voltar{display:block;text-align:center;font-size:12px;color:var(--jl-muted);margin-top:16px;text-decoration:none;}
+.jl-auth-voltar:hover{color:var(--primary,#0A7FD6);}
+@media (max-width:900px){
+  .jl-auth-visual{display:none;}
+  .jl-auth-lado{width:100%;padding:32px 20px;}
+  .jl-auth-marca-mobile{display:block;}
+}
+@media (max-width:400px){.jl-auth-titulo{font-size:24px;}}
+
+/* ---------- Senha: botão do olho e regras ---------- */
+.jl-senha{position:relative;}
+.jl-senha .form-input{padding-right:44px;}
+.jl-olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;color:#6B7280;cursor:pointer;border-radius:6px;font-size:15px;}
+.jl-olho:hover{color:var(--primary,#0A7FD6);}
+.jl-regras{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;}
+.jl-regras li{font-size:12px;color:#9CA3AF;display:flex;align-items:center;gap:6px;transition:color .15s;}
+.jl-regras li.ok{color:#16A34A;}
+.jl-regras li i{font-size:11px;}
+@media (max-width:420px){.jl-regras{grid-template-columns:1fr;}}
+
+/* ---------- CEP ---------- */
+.jl-label-linha{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.jl-label-linha .form-label{margin-bottom:6px;}
+.jl-nao-sei-cep{font-size:12px;font-weight:600;color:var(--primary,#0A7FD6);text-decoration:none;white-space:nowrap;}
+.jl-nao-sei-cep:hover{text-decoration:underline;}
+.jl-cep-status{font-size:11px;color:#6B7280;margin-top:4px;min-height:0;}
+.jl-cep-status.ok{color:#16A34A;}
+.jl-cep-status.erro{color:#DC2626;}
+
+/* ---------- Identidade JoinLoja (azul · verde · marinho da logo) ---------- */
+:root{--jl-azul:#0A7FD6;--jl-azul-claro:#00A8F0;--jl-verde:#5DB92B;--jl-marinho:#183054;--jl-bandeira:#E0292B;}
+.jl-palavra b{color:var(--jl-azul-claro);font-weight:900;}
+.jl-auth--jl .jl-auth-visual{background:radial-gradient(circle at 15% 85%,rgba(93,185,43,.28),transparent 45%),radial-gradient(circle at 85% 10%,rgba(0,168,240,.30),transparent 45%),linear-gradient(160deg,#0E1F38 0%,#183054 100%);}
+.jl-auth--jl .jl-auth-no{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);}
+.jl-auth--jl .jl-auth-no:nth-child(even){background:rgba(93,185,43,.16);border-color:rgba(93,185,43,.5);}
+.jl-auth-marca{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.jl-auth-icone{height:84px;width:auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35));}
+.jl-auth-marca-mobile img{height:46px;width:auto;margin:0 auto;}
+.jl-auth--jl .jl-auth-btn{background:var(--jl-marinho);}
+.jl-auth--jl .jl-auth-btn:hover{background:var(--jl-azul);}
+.footer-jl{display:inline-flex;align-items:center;gap:6px;}
+.footer-jl img{height:18px;width:auto;display:inline-block;}
+.footer-jl a{color:inherit;}.footer-jl a b{color:var(--jl-azul-claro);}
+
+.jl-auth--jl .jl-auth-visual{background:linear-gradient(180deg,rgba(14,31,56,.55) 0%,rgba(14,31,56,.20) 40%,rgba(14,31,56,.92) 100%),url('../marca/fundo-escritorio.jpg') 22% center/cover no-repeat;justify-content:flex-end;padding:48px 40px;}
+.jl-auth--jl .jl-auth-circulos{display:none;}
+.jl-auth-logo{width:min(300px,80%);height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5));}
+.jl-auth--jl .jl-auth-marca span{font-size:15px;color:rgba(255,255,255,.85);max-width:340px;line-height:1.5;}

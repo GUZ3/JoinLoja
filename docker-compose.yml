@@ -1,0 +1,74 @@
+# Sobe tudo: banco MySQL + aplicação + HTTPS automático (Caddy).
+# Uso:  cp .env.example .env   (edite!)   →   docker compose up -d --build
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-joinloja}
+      MYSQL_USER: ${DB_USER:-joinloja}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no arquivo .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no arquivo .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-joinloja}
+      DB_USER: ${DB_USER:-joinloja}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no arquivo .env}
+      SUPREMO_EMAIL: ${SUPREMO_EMAIL:-}
+      SUPREMO_SENHA_HASH: ${SUPREMO_SENHA_HASH:-}
+      TRUST_PROXY: 1
+      UPLOAD_DIR: /data/uploads
+      PERMITIR_CADASTRO_LOJA: ${PERMITIR_CADASTRO_LOJA:-true}
+      LOJA_PADRAO: ${LOJA_PADRAO:-}
+      PUBLIC_URL: ${PUBLIC_URL:?defina PUBLIC_URL como https://seu-dominio}
+      MP_CRYPTO_KEY: ${MP_CRYPTO_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:?defina SMTP_HOST para os e-mails de segurança}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?defina MAIL_FROM}
+      RESERVA_HORAS: ${RESERVA_HORAS:-72}
+    volumes:
+      - uploads:/data/uploads
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db_data:
+  uploads:
+  caddy_data:
+  caddy_config:

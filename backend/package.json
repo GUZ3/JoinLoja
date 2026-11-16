@@ -1,0 +1,42 @@
+{
+  "name": "joinloja-backend",
+  "version": "1.0.0",
+  "description": "API da JoinLoja — plataforma multiloja (estilo Nuvemshop) com cara joinvilense",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "setup": "node src/database/setup.js",
+    "reset": "node src/database/reset.js",
+    "test": "node --test tests/unidade.test.js tests/codigos-interface.test.js tests/revisao-interface.test.js",
+    "test:integracao": "node --test tests/integracao.test.js",
+    "email:verificar": "node src/verificar-email.js",
+    "email:teste": "node src/testar-email.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.6",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.1",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "mysql2": "^3.24.5",
+    "nodemailer": "10.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.1"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,8 @@
+# HTTPS automático (certificado grátis da Let's Encrypt) para o domínio definido em DOMINIO no .env
+{$DOMINIO} {
+	encode zstd gzip
+	request_body {
+		max_size 5MB
+	}
+	reverse_proxy app:3000
+}

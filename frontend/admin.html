@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JoinLoja - Painel Admin</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/marca/favicon-64.png">
+<link rel="icon" type="image/x-icon" href="assets/marca/favicon.ico">
+<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/comum/comum.css">
+<link rel="stylesheet" href="assets/admin/admin.css">
+<link rel="stylesheet" href="assets/comum/experiencia.css">
+<link rel="stylesheet" href="assets/comum/opcoes.css">
+</head>
+<body class="jl-admin">
+<a class="jl-skip" href="#view">Pular para o painel</a>
+
+<!-- ============ ENTRADA: o único login do lojista. Desenhada pelo admin.js com o mesmo visual da vitrine (assets/comum) ============ -->
+<div id="auth-screen"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="menu-btn" aria-label="Abrir menu" onclick="Admin.toggleMenu()"><i class="fas fa-bars"></i></button>
+  <div class="topbar-logo"><a class="topbar-platform" href="plataforma.html" aria-label="Conhecer a JoinLoja"><img src="assets/marca/logo-branca.png" alt="JoinLoja" width="88" height="30"></a><span id="topbar-nome">Painel do lojista</span></div>
+  <div class="topbar-user"><span id="topbar-user"></span><button onclick="Admin.sair()"><i class="fas fa-sign-out-alt"></i> Sair</button></div>
+</div>
+
+<!-- LAYOUT -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="Admin.toggleMenu(false)"></div>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon"><i class="fas fa-store"></i></div>
+      <span class="sidebar-brand-name" id="sidebar-nome">Minha loja</span>
+    </div>
+
+    <a href="#/home" class="sidebar-item active" id="nav-home"><i class="fas fa-home"></i> Página Inicial</a>
+    <a href="#/dashboard" class="sidebar-item" id="nav-dashboard"><i class="fas fa-chart-line"></i> Visão geral</a>
+
+    <div class="sidebar-section">Gerenciamento</div>
+    <a href="#/produtos" class="sidebar-item" id="nav-produtos"><i class="fas fa-shopping-bag"></i> Produtos</a>
+    <a href="#/categorias" class="sidebar-item" id="nav-categorias"><i class="fas fa-tags"></i> Categorias</a>
+    <a href="#/fornecedores" class="sidebar-item" id="nav-fornecedores"><i class="fas fa-truck"></i> Fornecedores</a>
+    <a href="#/clientes" class="sidebar-item" id="nav-clientes"><i class="fas fa-users"></i> Clientes</a>
+    <a href="#/pedidos" class="sidebar-item" id="nav-pedidos"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+
+    <div class="sidebar-section">Personalizar</div>
+    <a href="#/minhaloja" class="sidebar-item" id="nav-minhaloja"><i class="fas fa-store"></i> Minha loja</a>
+    <label class="sidebar-toggle" for="dark-toggle">
+      <span class="sidebar-toggle-text"><i class="fas fa-moon"></i> Modo escuro</span>
+      <span class="toggle-switch">
+        <input type="checkbox" id="dark-toggle" onchange="Admin.toggleDark()">
+        <span class="toggle-slider"></span>
+      </span>
+    </label>
+
+    <div class="sidebar-bottom">
+      <a href="#/configuracoes" class="sidebar-item" id="nav-configuracoes"><i class="fas fa-cog"></i> Configurações</a>
+    </div>
+      <a class="sidebar-jl" href="index.html" target="_blank" rel="noopener" title="Feito em Joinville">
+      <img class="jl-claro" src="assets/marca/logo.png" alt="JoinLoja"><img class="jl-escuro" src="assets/marca/logo-branca.png" alt="JoinLoja">
+      <span>Feito em Joinville</span>
+    </a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="breadcrumb">
+      <span class="breadcrumb-title" id="page-label">Página Inicial</span>
+      <div class="breadcrumb-actions">
+        <a id="ver-loja" href="loja.html" target="_blank"><i class="fas fa-external-link-alt"></i> Ver minha loja</a>
+      </div>
+    </div>
+    <div id="aviso-gestao" class="jl-gestao-aviso" hidden>Gestão pela administração da JoinLoja · As alterações são registradas. <a href="supremo.html">Voltar à plataforma →</a></div>
+    <div id="aviso-suspensao" class="jl-suspensao-aviso" role="status" hidden></div>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/comum/comum.js"></script>
+<script src="assets/comum/experiencia.js"></script>
+<script src="assets/comum/conta.js"></script>
+<script src="assets/admin/admin.js"></script>
+</body>
+</html>

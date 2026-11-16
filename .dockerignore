@@ -1,0 +1,17 @@
+**/node_modules
+backend/.env
+backend/uploads
+.git
+*.zip
+*.log
+.env
+**/.env
+**/.env.*
+!**/.env.example
+backups
+documentacao
+.documentacao-build
+.xampp-backup-path
+**/.npm-cache-revisao
+**/.npm-cache-deploy
+dist

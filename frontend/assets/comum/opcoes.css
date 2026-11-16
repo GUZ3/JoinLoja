@@ -1,0 +1,60 @@
+/* Bordas e seleção das características de produto. */
+.jl-store .product-detail{align-items:start;gap:32px}
+.jl-store .detail-info{border:1px solid #cbdad5;border-radius:17px;padding:29px;background:var(--card-bg);box-shadow:0 5px 18px #16344704;min-width:0}
+.jl-store.dark .detail-info{border-color:#48646b}
+.jl-store .detail-gallery{min-width:0}
+.jl-store .main-img{border:1px solid #cbdad5;border-radius:16px;overflow:hidden}
+.jl-store.dark .main-img{border-color:#48646b}
+.jl-store .thumb{border:1px solid #cbdad5}
+.jl-store .thumb.active{border:2px solid var(--primary)}
+.jl-store .detail-option-group{min-width:0;margin:0 0 19px;padding:0;border:0}
+.jl-store .detail-option-group legend{font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:11px;padding:0}
+.jl-store .detail-option-group legend strong{color:var(--text);font-weight:600;margin-left:4px}
+.jl-store .model-swatches{display:flex;flex-wrap:wrap;gap:10px}
+.jl-store .detail-option-group .swatch{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--card-bg);color:var(--text);border:2px solid #cbdad5;border-radius:9px;padding:11px 17px;min-height:45px;height:auto;max-width:100%;font-size:12px;line-height:1.5;font-weight:500;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:background-color .15s,border-color .15s}
+.jl-store .detail-option-group .swatch:hover{border-color:var(--primary)}
+.jl-store .detail-option-group .swatch.active{background:var(--primary-light);border-color:var(--primary);color:var(--text);font-weight:650}
+.jl-store.dark .detail-option-group .swatch{border-color:#48646b}
+.jl-store.dark .detail-option-group .swatch.active,.jl-store.dark .detail-option-group .swatch:hover{border-color:var(--primary)}
+.option-color{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #8ca19c;flex-shrink:0}
+.jl-store .detail-option-group .swatch.opcao-sem-estoque{opacity:.6;text-decoration:line-through;text-decoration-color:var(--text-muted)}
+.jl-store [hidden]{display:none!important}
+.jl-gestao-aviso,.jl-suspensao-aviso{background:#087c59;color:#fff;padding:12px 24px;font-size:12px;line-height:1.6}
+.jl-gestao-aviso a{color:#fff;text-decoration:underline;margin-left:14px}.jl-suspensao-aviso{background:#774b15}
+.jl-admin .jl-gestao-aviso[hidden],.jl-admin .jl-suspensao-aviso[hidden]{display:none}
+.jl-store .selected-combination{color:var(--text-muted);font-size:10px;line-height:1.8;padding:11px 13px;border:1px solid var(--border);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.jl-store .qty-stepper{border:1px solid #cbdad5;border-radius:9px;background:var(--card-bg);flex-shrink:0}
+.jl-store .detail-perks{border:1px solid var(--border);border-radius:12px}
+.jl-store .specs-table{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.jl-store .cart-item-variant{white-space:normal;overflow-wrap:anywhere;line-height:1.7}
+.jl-store .order-row span:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.7}
+.jl-store .order-row span:last-child{flex-shrink:0}
+.jl-admin .variacoes-editor{border:1px solid var(--border);border-radius:13px;padding:20px;margin:22px 0;background:var(--surface)}
+.variacoes-editor h2{font-size:14px;font-weight:650;letter-spacing:-.2px;margin:0 0 10px}
+.variacoes-editor>.small-muted{font-size:11px;line-height:1.8;margin:10px 0 17px}
+.jl-admin .opcao-editor{border:1px solid var(--border);border-radius:10px;padding:17px;background:var(--card-bg);margin-bottom:15px}
+.opcao-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;font-size:11px}
+.opcao-editor-head strong{font-weight:600}
+.jl-admin .opcao-editor .form-group{margin-bottom:13px}
+.opcao-editor .form-group:last-child{margin-bottom:0}
+.opcao-editor .small-muted{margin-top:7px;line-height:1.7}
+.jl-admin .variacoes-editor .form-group[hidden]{display:none}
+#resumo-caracteristicas{margin:16px 0;line-height:1.9}
+#opcoes-simples{margin:18px 0 0;padding-top:17px;border-top:1px solid var(--border)}
+#opcoes-simples .small-muted{margin-top:9px;line-height:1.8}
+.opcao-foto-ajuda{font-size:10px;line-height:1.8;color:var(--text-muted);padding-top:13px;border-top:1px solid var(--border);margin:17px 0 12px}
+.variantes-scroll{overflow-x:auto;margin:16px 0;border:1px solid var(--border);border-radius:10px}
+.variantes-tabela{width:100%;min-width:850px;border-collapse:collapse;text-align:left;font-size:11px}
+.variantes-tabela th,.variantes-tabela td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.variantes-tabela th:first-child{min-width:155px;max-width:230px;white-space:normal;overflow-wrap:anywhere}
+.jl-admin .variantes-tabela .form-input{min-width:95px;font-size:12px;padding:9px}
+.variantes-tabela input[type=checkbox]{width:20px;height:20px;accent-color:var(--primary)}
+.jl-admin #variantes-produto[hidden]{display:none}
+.jl-admin input[readonly]{opacity:.7;cursor:default}
+.opcao-foto-linha{display:grid;grid-template-columns:43px minmax(55px,1fr) minmax(110px,1.6fr);align-items:center;gap:11px;margin-top:10px}
+.opcao-foto-preview{width:43px;height:43px;border:1px solid var(--border);background:#fff;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:#6a8086}
+.opcao-foto-preview img{width:100%;height:100%;object-fit:contain;padding:3px}
+.opcao-foto-linha label{font-size:11px;font-weight:500;overflow-wrap:anywhere}
+.jl-admin .opcao-foto-linha .form-input{font-size:11px;padding:10px;min-height:43px}
+@media(max-width:900px){.jl-store .detail-info{padding:23px}.jl-store .product-detail{gap:25px}}
+@media(max-width:600px){.jl-store .detail-info{padding:22px 18px;border-radius:13px}.jl-store .detail-option-group .swatch{font-size:12px;padding:10px 14px;min-height:44px}.jl-store .detail-option-group legend{font-size:11px}.jl-admin .variacoes-editor{padding:17px 14px}.jl-admin .opcao-editor{padding:15px 12px}.jl-store .detail-actions{flex-wrap:wrap;gap:10px}.jl-store .detail-actions .btn-cart{min-width:160px;font-size:12px}.jl-store .selected-combination{font-size:10px}}

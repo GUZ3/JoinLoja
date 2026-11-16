@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Seu negócio é de Joinville. Sua próxima venda pode ir além. Conheça a JoinLoja e crie sua loja virtual com catálogo, pedidos, estoque e pagamentos em um só lugar.">
+  <meta name="theme-color" content="#f4f8f5">
+  <title>JoinLoja — de Joinville para a sua próxima venda</title>
+  <link rel="icon" href="assets/marca/favicon-apresentacao.ico">
+  <link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="assets/plataforma/plataforma.css">
+  <script src="assets/plataforma/plataforma.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="plataforma.html" aria-label="JoinLoja, página inicial da plataforma">
+        <img class="logo-light" src="assets/marca/logo-apresentacao.png" alt="JoinLoja" width="880" height="333">
+        <img class="logo-dark" src="assets/marca/logo-apresentacao-branca.png" alt="JoinLoja" width="788" height="300">
+      </a>
+      <nav class="desktop-nav" aria-label="Menu principal">
+        <a href="#plataforma">A plataforma</a>
+        <a href="#na-pratica">Na prática</a>
+        <a href="#lojas">Lojas daqui</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="tema" type="button" aria-label="Ativar tema escuro" aria-pressed="false"><i class="fa-regular fa-moon" aria-hidden="true"></i></button>
+        <a class="login-link" href="admin.html">Entrar <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        <a class="button button-small" href="admin.html?cadastro=1" data-cadastro>Criar minha loja <span aria-hidden="true">↗</span></a>
+        <button class="menu-toggle" id="abrir-menu" type="button" aria-label="Abrir menu" aria-controls="menu-mobile" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="menu-mobile" aria-label="Menu para celular" hidden>
+      <a href="#plataforma">A plataforma</a><a href="#na-pratica">Na prática</a><a href="#lojas">Lojas daqui</a><a href="#duvidas">Dúvidas</a><a href="admin.html">Entrar no painel</a>
+      <a href="admin.html?cadastro=1" data-cadastro>Criar minha loja ↗</a>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero shell" aria-labelledby="hero-titulo">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> DE JOINVILLE. PARA O SEU NEGÓCIO.</p>
+        <h1 id="hero-titulo">Sua loja é daqui.<br>Seu alcance<br><em>pode ir além.</em></h1>
+        <p class="hero-description">Transforme o que você faz em uma loja virtual com a sua marca. Organize os produtos, acompanhe os pedidos e abra as portas para a sua próxima venda.</p>
+        <div class="hero-buttons">
+          <a class="button" href="admin.html?cadastro=1" data-cadastro>Criar minha loja <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href="#na-pratica"><i class="fa-regular fa-circle-play" aria-hidden="true"></i> Conhecer por dentro</a>
+        </div>
+        <p class="hero-note"><i class="fa-solid fa-check" aria-hidden="true"></i> Sua marca. Seus produtos. Seu espaço online.</p>
+      </div>
+      <div class="hero-visual">
+        <figure class="hero-photo">
+          <img src="assets/marca/panorama-noturno.png" alt="Panorama noturno de Joinville, com a cidade iluminada e as montanhas ao fundo" width="1368" height="768" fetchpriority="high">
+          <figcaption><span class="photo-pin"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> JOINVILLE, SC</span><span>Grandes ideias<br>começam por aqui.</span></figcaption>
+        </figure>
+        <span class="photo-stamp" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-dots"></i><span>Um novo capítulo<br>para o seu negócio.</span></span>
+        <a class="floating-store" id="destaque-loja" href="#na-pratica">
+          <span class="floating-image"><img id="destaque-imagem" src="assets/marca/icone-apresentacao.png" alt="" width="72" height="72"></span>
+          <span><small id="destaque-legenda">A SUA PRÓXIMA VITRINE</small><strong id="destaque-nome">Seu negócio, online.</strong><span id="destaque-descricao">Conheça a experiência JoinLoja</span></span>
+          <span class="floating-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="shell foundations" aria-label="O que você encontra na JoinLoja">
+      <p>O seu negócio,<br><strong>conectado de ponta a ponta.</strong></p>
+      <span><i class="fa-solid fa-store" aria-hidden="true"></i> Uma vitrine com a sua marca</span>
+      <span><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Produtos e estoque organizados</span>
+      <span><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Pedidos em um só painel</span>
+    </div>
+
+    <section class="platform-section shell section-space" id="plataforma" aria-labelledby="plataforma-titulo">
+      <div class="section-heading">
+        <div><p class="eyebrow">MENOS COMPLICAÇÃO. MAIS POSSIBILIDADES.</p><h2 id="plataforma-titulo">Você cuida do negócio.<br>A organização fica <em>por aqui.</em></h2></div>
+        <p>Da primeira foto do produto até o acompanhamento da venda. Ferramentas simples para colocar suas ideias em movimento.</p>
+      </div>
+      <div class="feature-layout">
+        <article class="feature-main">
+          <div class="feature-main-copy"><span class="feature-number">01 / SUA MARCA NA FRENTE</span><h3>Uma loja que tem<br>a sua identidade.</h3><p>Escolha sua cor, envie o logo, crie banners e organize as categorias. Uma vitrine própria para apresentar o que você vende.</p><a href="#na-pratica" class="text-link">Ver uma vitrine de verdade <span aria-hidden="true">↗</span></a></div>
+          <div class="identity-art" aria-hidden="true"><div class="identity-browser"><span></span><span></span><span></span><b>sua loja</b></div><img src="assets/marca/icone-apresentacao.png" alt="" width="293" height="333" loading="lazy"><div class="identity-palette"><span></span><span></span><span></span><i class="fa-solid fa-check"></i></div><p>Sua identidade em cada detalhe.</p></div>
+        </article>
+        <div class="feature-stack">
+          <article class="feature-row"><span class="feature-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span><div><small>02 / TUDO NO LUGAR</small><h3>Seu catálogo, bem cuidado.</h3><p>Fotos, preços, opções de produtos e controle de estoque. Tudo reunido para você atualizar quando precisar.</p></div></article>
+          <article class="feature-row"><span class="feature-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><div><small>03 / UMA VISÃO DO NEGÓCIO</small><h3>Acompanhe cada pedido.</h3><p>Confira os pedidos recebidos e seus status. Registre também as vendas feitas na loja física ou pelo WhatsApp.</p></div></article>
+          <article class="feature-row"><span class="feature-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span><div><small>04 / NA HORA DE RECEBER</small><h3>Mais formas de fechar a venda.</h3><p>Conecte sua conta Mercado Pago para oferecer Pix, cartão e boleto online. A confirmação manual de pagamento também está disponível.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-section" id="na-pratica" aria-labelledby="demo-titulo">
+      <div class="shell demo-inner">
+        <div class="demo-heading"><div><p class="eyebrow">DA IDEIA À TELA</p><h2 id="demo-titulo">Bonita por fora.<br>Prática <em>por dentro.</em></h2></div><div><p>Veja a vitrine de uma loja cadastrada na JoinLoja. Os produtos e as imagens vêm do catálogo dela.</p><a class="text-link light-link" id="abrir-vitrine" href="#lojas">Conhecer as lojas <span aria-hidden="true">↗</span></a></div></div>
+        <div class="demo-toolbar"><div class="demo-tabs" role="group" aria-label="Escolher a prévia"><button type="button" class="active" data-preview="home" aria-pressed="true">Vitrine</button><button type="button" data-preview="categoria" aria-pressed="false">Catálogo</button><button type="button" data-preview="produto" aria-pressed="false" disabled>Um produto</button></div><span class="demo-indicator"><span class="status-dot" aria-hidden="true"></span> Prévia com dados reais</span></div>
+        <figure class="browser-preview">
+          <div class="browser-bar"><div class="browser-dots" aria-hidden="true"><span></span><span></span><span></span></div><span id="preview-endereco">Vitrine JoinLoja</span><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
+          <div class="preview-window" id="preview-janela"><div class="preview-placeholder" id="preview-aviso"><i class="fa-solid fa-store" aria-hidden="true"></i><p>Carregando uma vitrine da JoinLoja…</p></div><iframe id="preview-frame" title="Prévia de uma vitrine pública da JoinLoja" tabindex="-1" loading="lazy" aria-hidden="true" inert hidden></iframe></div>
+          <figcaption>Prévia da loja <strong id="preview-loja">JoinLoja</strong>. Abra a vitrine para navegar e conhecer os produtos.</figcaption>
+        </figure>
+        <div class="demo-bottom"><span><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Uma experiência que acompanha o seu cliente no computador e no celular.</span><a class="button button-mint" href="admin.html?cadastro=1" data-cadastro>Quero criar a minha <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section class="steps-section shell section-space" aria-labelledby="passos-titulo">
+      <div class="section-heading"><div><p class="eyebrow">SEU COMEÇO TEM UM CAMINHO</p><h2 id="passos-titulo">Do seu jeito.<br>Um passo <em>de cada vez.</em></h2></div><p>Você não precisa saber programar para cuidar da loja. É só começar com o que já conhece: o seu negócio.</p></div>
+      <ol class="steps"><li><span class="step-number">01</span><h3>Abra o espaço da sua marca.</h3><p>Cadastre sua conta, confirme o e-mail e entre no painel. Depois, dê à loja o nome e a identidade do seu negócio.</p></li><li><span class="step-number">02</span><h3>Prepare sua vitrine.</h3><p>Envie as fotos, cadastre os produtos e configure as informações de entrega e pagamento.</p></li><li><span class="step-number">03</span><h3>Convide seus próximos clientes.</h3><p>Compartilhe o endereço da loja no WhatsApp e nas redes sociais. Acompanhe os pedidos pelo painel.</p></li></ol>
+    </section>
+
+    <section class="local-section shell" aria-labelledby="local-titulo">
+      <figure class="local-photo"><img src="assets/marca/joinville-por-do-sol.jpg" alt="Vista de Joinville ao pôr do sol, com os prédios da cidade e o céu dourado" width="1920" height="1439" loading="lazy"><figcaption><i class="fa-solid fa-location-dot" aria-hidden="true"></i> O NOSSO PONTO DE PARTIDA.</figcaption></figure>
+      <div class="local-copy"><p class="eyebrow">TECNOLOGIA COM ENDEREÇO E IDENTIDADE</p><h2 id="local-titulo">Gente daqui.<br>Negócios que<br><em>vão além.</em></h2><p>Tem a loja do bairro, a ideia que acabou de sair do papel e o negócio que já faz parte da cidade. Cada um tem seu jeito. E todos podem ter seu espaço online.</p><p>A JoinLoja nasce com esse olhar: aproximar o comércio local das possibilidades de vender pela internet.</p><a class="text-link" href="#lojas">Conhecer as lojas da plataforma <span aria-hidden="true">↘</span></a></div>
+    </section>
+
+    <section class="stores-section shell section-space" id="lojas" aria-labelledby="lojas-titulo">
+      <div class="section-heading"><div><p class="eyebrow">VITRINES PARA CONHECER</p><h2 id="lojas-titulo">O comércio daqui<br>já tem <em>seu lugar.</em></h2></div><p>Explore as lojas cadastradas na plataforma. As vitrines de demonstração estão identificadas para você conhecer os recursos.</p></div>
+      <div class="store-grid" id="lojas-grid" aria-live="polite"><p class="load-message">Carregando lojas…</p></div>
+      <div class="stores-footer"><span>Cada loja tem seu próprio catálogo, atendimento e condições de venda.</span><button class="text-link" type="button" id="recarregar-lojas" hidden>Tentar novamente <i class="fa-solid fa-arrow-rotate-right" aria-hidden="true"></i></button><a class="text-link" href="index.html#parceiros">Ver todas as lojas <span aria-hidden="true">↗</span></a></div>
+    </section>
+
+    <section class="faq-section shell" id="duvidas" aria-labelledby="duvidas-titulo">
+      <div><p class="eyebrow">ANTES DE COMEÇAR</p><h2 id="duvidas-titulo">Pode perguntar.</h2><p>Algumas respostas para dar<br>o próximo passo com confiança.</p></div>
+      <div class="faq-list">
+        <details><summary>Preciso saber programar para usar a JoinLoja?<span aria-hidden="true">+</span></summary><p>Não. O painel permite cadastrar produtos, enviar imagens, organizar categorias e acompanhar pedidos usando formulários. Você cuida da loja pelo navegador.</p></details>
+        <details><summary>Já tenho uma loja física. Posso usar também?<span aria-hidden="true">+</span></summary><p>Sim. Você pode montar a vitrine online e registrar no painel vendas feitas em outros canais, como loja física, WhatsApp e Instagram. Esses registros ajudam a organizar pedidos e estoque.</p></details>
+        <details><summary>Como funcionam os pagamentos?<span aria-hidden="true">+</span></summary><p>Ao conectar sua própria conta Mercado Pago, você pode receber pagamentos online por Pix, cartão e boleto. As condições e taxas são as do provedor de pagamento. Você também pode combinar pagamentos manualmente com o cliente e atualizar o pedido no painel.</p></details>
+        <details><summary>Consigo administrar a loja pelo celular?<span aria-hidden="true">+</span></summary><p>Sim. O painel e a vitrine se adaptam a telas menores. Acesse o endereço da plataforma pelo navegador, entre na sua conta e gerencie o negócio.</p></details>
+        <details><summary>O que preciso para começar?<span aria-hidden="true">+</span></summary><p>Um e-mail ao qual você tenha acesso, o nome da loja e as informações dos seus produtos. Depois do cadastro, confirme o e-mail e prepare seu catálogo. <a href="admin.html?cadastro=1" data-cadastro>Criar minha loja.</a></p></details>
+      </div>
+    </section>
+
+    <section class="closing-section" aria-labelledby="convite-titulo"><img src="assets/marca/ponte-joinville.png" alt="" width="1752" height="592" loading="lazy"><div class="closing-shade"></div><div class="shell closing-content"><p class="eyebrow">A PRÓXIMA CONEXÃO COMEÇA COM VOCÊ.</p><h2 id="convite-titulo">Vamos colocar seu<br>negócio <em>em movimento?</em></h2><a class="button button-mint" href="admin.html?cadastro=1" data-cadastro>Criar minha loja na JoinLoja <span aria-hidden="true">↗</span></a><p id="cadastro-aviso">Já tem uma conta? <a href="admin.html">Entre no painel.</a></p></div></section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-top"><a href="plataforma.html" class="footer-brand"><img src="assets/marca/logo-apresentacao-branca.png" alt="JoinLoja" width="788" height="300" loading="lazy"></a><p>Seu negócio é daqui.<br>Seu próximo capítulo é online.</p><nav aria-label="Links do rodapé"><a href="#plataforma">A plataforma</a><a href="#lojas">Conhecer as lojas</a><a href="admin.html">Painel do lojista</a><a href="index.html">Página de entrada</a></nav></div><div class="shell footer-bottom"><span>© <span id="ano">2026</span> JoinLoja.</span><span>Feita com identidade de Joinville, Santa Catarina. <i class="fa-solid fa-location-dot" aria-hidden="true"></i></span></div></footer>
+</body>
+</html>
