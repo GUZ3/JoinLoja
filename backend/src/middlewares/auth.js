@@ -12,7 +12,7 @@ function lerToken(req) {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) return null;
   try {
-    return jwt.verify(header.slice(7), jwtSecret);
+    return jwt.verify(header.slice(7), jwtSecret, { algorithms: ['HS256'] });
   } catch {
     return null;
   }
@@ -36,9 +36,11 @@ const exigirLojista = asyncHandler(async (req, res, next) => {
     return next();
   }
   if (!dados || dados.tipo !== 'lojista') throw httpError(401, 'Faça login para continuar.');
+  const selecionada = req.headers['x-joinloja-loja'];
+  if (selecionada !== undefined && !/^[1-9][0-9]*$/.test(selecionada)) throw httpError(400,'Loja inválida.');
   const [rows] = await pool.query(
     `SELECT l.id AS lojista_id, l.nome AS lojista_nome, l.email, l.versao_sessao, l.email_confirmado, l.ativo AS lojista_ativo, s.*
-       FROM lojistas l JOIN lojas s ON s.lojista_id = l.id WHERE l.id = ? LIMIT 1`, [dados.id]);
+       FROM lojistas l JOIN lojas s ON s.lojista_id = l.id WHERE l.id = ? AND (? IS NULL OR s.id=?) ORDER BY s.id LIMIT 1`, [dados.id,selecionada ?? null,selecionada ?? null]);
   if (!rows.length) throw httpError(401, 'Sessão inválida. Entre novamente.');
   const { lojista_id, lojista_nome, email, versao_sessao, email_confirmado, lojista_ativo, ...loja } = rows[0];
   if (dados.versao !== versao_sessao || !email_confirmado || !lojista_ativo) throw httpError(401, 'Sessão inválida. Entre novamente.');
@@ -47,26 +49,23 @@ const exigirLojista = asyncHandler(async (req, res, next) => {
   next();
 });
 
-// Rotas de cliente da loja: precisa estar logado NESSA loja (req.loja vem do :slug).
-const exigirCliente = asyncHandler(async (req, res, next) => {
+// Os pedidos continuam ligados ao perfil comercial da loja atual.
+async function contaCliente(req) {
   const dados = lerToken(req);
-  if (!dados || dados.tipo !== 'cliente' || dados.lojaId !== req.loja.id) {
-    return next(httpError(401, 'Entre na sua conta para continuar.'));
-  }
-  const [[c]] = await pool.query('SELECT versao_sessao, email_confirmado FROM clientes WHERE id = ? AND loja_id = ?', [dados.id, req.loja.id]);
-  if (!c || !c.email_confirmado || dados.versao !== c.versao_sessao) throw httpError(401, 'Entre na sua conta para continuar.');
-  req.clienteId = dados.id;
+  if (dados?.tipo !== 'joinloja') return null;
+  const [[conta]] = await pool.execute(`SELECT c.nome,c.email,p.id AS perfilId FROM contas_clientes c
+    LEFT JOIN clientes p ON p.loja_id=? AND BINARY LOWER(TRIM(p.email))=BINARY c.email
+    WHERE c.id=? AND c.versao_sessao=? AND c.email_confirmado=1`,[req.loja.id,dados.id,dados.versao]);
+  return conta;
+}
+const exigirCliente = asyncHandler(async (req,res,next) => {
+  const cliente = await contaCliente(req);
+  if (!cliente) throw httpError(401,'Entre na sua conta JoinLoja.');
+  req.clienteId = cliente.perfilId;
   next();
 });
-
-// Login opcional (ex.: comprar como visitante ou logado).
-const clienteOpcional = asyncHandler(async (req, res, next) => {
-  const dados = lerToken(req);
-  req.clienteId = null;
-  if (dados && dados.tipo === 'cliente' && dados.lojaId === req.loja.id) {
-    const [[c]] = await pool.query('SELECT versao_sessao, email_confirmado FROM clientes WHERE id = ? AND loja_id = ?', [dados.id, req.loja.id]);
-    if (c && c.email_confirmado && dados.versao === c.versao_sessao) req.clienteId = dados.id;
-  }
+const clienteOpcional = asyncHandler(async (req,res,next) => {
+  req.contaCliente = await contaCliente(req);
   next();
 });
 

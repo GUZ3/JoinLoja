@@ -46,7 +46,7 @@
       const el = document.getElementById('pg-status');
       if(!el){ clearInterval(global.__jlPoll); return; }
       try{
-        const r = await Store.api.get('/pedidos/' + encodeURIComponent(order.codigo) + '/status?email=' + encodeURIComponent(order.email));
+        const r = await Store.api.post('/pedidos/' + encodeURIComponent(order.codigo) + '/status', { email: order.email });
         if(r.status === 'novo' && !r.alerta_pagamento) return;
         clearInterval(global.__jlPoll);
         const inst = document.getElementById('pg-instrucao');
@@ -91,12 +91,12 @@
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Ainda não concluiu? Finalize ${order.pagamento === 'boleto' ? 'o boleto' : 'o pagamento no cartão'} no Mercado Pago.</p>
         <a class="btn btn-dark" href="${escapeHtml(g.url)}"><i class="fa-solid fa-arrow-up-right-from-square"></i> Pagar no Mercado Pago</a>
       </div>`;
-    } else if(order.pagamento === 'pix' && s.chave_pix){
+    } else if(order.pagamento === 'pix' && order.chave_pix){
       instrucao = `<div class="checkout-card" style="text-align:left;">
         <h3><i class="fa-solid fa-qrcode"></i> Pague com PIX</h3>
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Faça o PIX de <b>${formatPrice(order.total)}</b> para a chave abaixo e envie o comprovante com o código do pedido.</p>
-        <div class="confirm-order-id" style="margin-bottom:10px;word-break:break-all;">${escapeHtml(s.chave_pix)}</div>
-        <button class="btn btn-outline btn-sm" onclick="Store.actions.copyText(${Store.utils.jsArg(s.chave_pix)}, 'Chave PIX copiada!')"><i class="fa-regular fa-copy"></i> Copiar chave</button>
+        <div class="confirm-order-id" style="margin-bottom:10px;word-break:break-all;">${escapeHtml(order.chave_pix)}</div>
+        <button class="btn btn-outline btn-sm" onclick="Store.actions.copyText(${Store.utils.jsArg(order.chave_pix)}, 'Chave PIX copiada!')"><i class="fa-regular fa-copy"></i> Copiar chave</button>
       </div>`;
     } else {
       const forma = {pix:'o PIX', cartao:'o pagamento no cartão', boleto:'o boleto'}[order.pagamento] || 'o pagamento';

@@ -1,10 +1,10 @@
 // API PÚBLICA das vitrines. Cada loja é acessada pelo seu "slug": /api/lojas/cafe-da-ponte/...
 const express = require('express');
-const bcrypt = require('bcryptjs');
+const crypto = require('node:crypto');
 const pool = require('../db');
-const { assinar, exigirCliente, clienteOpcional } = require('../middlewares/auth');
+const { exigirCliente, clienteOpcional } = require('../middlewares/auth');
 const limites = require('../middlewares/limites');
-const { httpError, asyncHandler, emailValido, texto, validarSenha, gerarCodigoPedido, inserirPedido, centavos, objeto } = require('../utils');
+const { httpError, asyncHandler, emailValido, texto, gerarCodigoPedido, inserirPedido, centavos, objeto } = require('../utils');
 const { PAGAMENTOS_VITRINE, UFS } = require('../constantes');
 const env = require('../config/env');
 const mp = require('../mercadopago');
@@ -80,45 +80,14 @@ loja.get('/catalogo', asyncHandler(async (req, res) => {
     loja: {
       nome: L.nome, slug: L.slug, descricao: L.descricao, cor: L.cor, logo_url: L.logo_url,
       whatsapp: L.whatsapp, cidade: L.cidade, frete_padrao: L.frete_padrao, frete_gratis_acima: L.frete_gratis_acima,
-      sobre: L.sobre, politica_trocas: L.politica_trocas, chave_pix: L.chave_pix, favicon_url: L.favicon_url, pagamento_online: !!L.mp_access_token,
+      sobre: L.sobre, politica_trocas: L.politica_trocas, favicon_url: L.favicon_url, pagamento_online: !!L.mp_access_token,
       reserva_horas: env.reservaHoras,
     },
     banners, categorias, produtos,
   });
 }));
 
-// ---------- clientes da loja ----------
-const clientesConta = express.Router();
-require('../contas').rotasConta(clientesConta, 'cliente');
-loja.use('/clientes', clientesConta);
-const dadosCliente = (c) => ({ id: c.id, nome: c.nome, email: c.email });
-
-loja.post('/clientes/registro', limites.auth, asyncHandler(async (req, res) => {
-  const nome = texto(req.body.nome, 120);
-  const email = String(req.body.email || '').trim().toLowerCase();
-  if (nome.length < 2) throw httpError(400, 'Informe seu nome.');
-  if (!emailValido(email)) throw httpError(400, 'Email inválido.');
-  const senha = validarSenha(req.body.senha);
-
-  const [existe] = await pool.query('SELECT id FROM clientes WHERE loja_id = ? AND email = ?', [req.loja.id, email]);
-  if (existe.length) throw httpError(409, 'Já existe uma conta com esse email nesta loja.');
-
-  const [r] = await pool.query('INSERT INTO clientes (loja_id, nome, email, senha_hash, email_confirmado) VALUES (?,?,?,?,0)',
-    [req.loja.id, nome, email, await bcrypt.hash(senha, 10)]);
-  let modoEnvio = 'indisponivel';
-  try { modoEnvio = await require('../contas').enviarCodigo('cliente', { id: r.insertId, email }, 'confirmar'); }
-  catch (e) { console.error('[email] Falha de envio:', e.code || 'serviço indisponível'); }
-  res.status(201).json(require('../contas').respostaCadastro('Conta', modoEnvio));
-}));
-
-loja.post('/clientes/login', limites.auth, asyncHandler(async (req, res) => {
-  const email = String(req.body.email || '').trim().toLowerCase();
-  const [rows] = await pool.query('SELECT * FROM clientes WHERE loja_id = ? AND email = ?', [req.loja.id, email]);
-  const c = rows[0];
-  if (!c || !(await bcrypt.compare(String(req.body.senha || ''), c.senha_hash))) throw httpError(401, 'Email ou senha incorretos.');
-  if (!c.email_confirmado) throw httpError(403, 'Confirme seu e-mail antes de entrar. Use Reenviar confirmação.');
-  res.json({ token: assinar({ tipo: 'cliente', id: c.id, lojaId: req.loja.id, versao: c.versao_sessao }), cliente: dadosCliente(c) });
-}));
+loja.use('/clientes', require('./clientes.routes'));
 
 loja.get('/meus-pedidos', exigirCliente, asyncHandler(async (req, res) => {
   const [pedidos] = await pool.query('SELECT id, codigo, total, status, mp_status, alerta_pagamento, criado_em FROM pedidos WHERE loja_id = ? AND cliente_id = ? ORDER BY id DESC', [req.loja.id, req.clienteId]);
@@ -146,7 +115,7 @@ loja.post('/pedidos', limites.pedidos, clienteOpcional, asyncHandler(async (req,
     nome: texto(e.nome, 120), email: String(e.email || '').trim().toLowerCase(), telefone: texto(e.telefone, 30),
     endereco: texto(e.endereco, 255), cidade: texto(e.cidade, 80), estado: texto(e.estado, 2).toUpperCase(), cep: texto(e.cep, 12),
   };
-  if (Object.values(entrega).some((v) => !v)) throw httpError(400, 'Preencha todos os dados de entrega.');
+  if (!entrega.nome || !entrega.email || !entrega.endereco || !entrega.cidade || !entrega.estado || !entrega.cep) throw httpError(400, 'Preencha os dados obrigatórios de entrega.');
   if (!emailValido(entrega.email)) throw httpError(400, 'Email inválido.');
   if (!/^\d{5}-?\d{3}$/.test(entrega.cep)) throw httpError(400, 'CEP inválido. Use o formato 00000-000.');
   if (!UFS.includes(entrega.estado)) throw httpError(400, 'Estado (UF) inválido.');
@@ -155,12 +124,34 @@ loja.post('/pedidos', limites.pedidos, clienteOpcional, asyncHandler(async (req,
   if (linhas.some((l) => !Number.isInteger(l.produtoId) || !Number.isInteger(l.qtd) || l.qtd < 1 || l.qtd > 99)) {
     throw httpError(400, 'Itens do carrinho inválidos.');
   }
+  const chave = req.body.chaveCheckout;
+  if (chave !== undefined && (typeof chave !== 'string' || !/^[a-f0-9]{32}$/.test(chave))) {
+    throw httpError(400, 'Identificador de checkout inválido.');
+  }
+  if (chave && req.headers.authorization && !req.contaCliente) throw httpError(401, 'Entre novamente para conferir o pedido.');
 
   let pedidoId;
   let liberada = false; // true depois do commit: a conexão já voltou para o pool
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    if (chave) {
+      const resumo = crypto.createHash('sha256').update(JSON.stringify([
+        req.contaCliente?.email ?? null, entrega, pagamento, linhas, req.body.freteEsperado
+      ])).digest('hex');
+      // A chave única serializa inclusive duas requisições que chegam antes da baixa do estoque.
+      await conn.execute(`INSERT INTO tentativas_checkout (loja_id,chave,resumo) VALUES (?,?,?)
+        ON DUPLICATE KEY UPDATE chave=VALUES(chave)`, [L.id, chave, resumo]);
+      const [[anterior]] = await conn.execute(`SELECT resumo,resposta,
+        cobranca_pendente_em > DATE_SUB(NOW(), INTERVAL 1 MINUTE) AS processando
+        FROM tentativas_checkout WHERE loja_id=? AND chave=? FOR UPDATE`, [L.id, chave]);
+      if (anterior.resumo !== resumo) throw httpError(409, 'Esta tentativa pertence a outro checkout.');
+      if (anterior.processando) throw httpError(503, 'O pagamento ainda está sendo preparado. Confira o pedido novamente em instantes.');
+      if (anterior.resposta) {
+        await conn.commit();
+        return res.status(200).json(comInstrucaoPix(JSON.parse(anterior.resposta), L));
+      }
+    }
 
     // "FOR UPDATE" trava essas linhas até o fim: duas pessoas comprando a última unidade ao mesmo tempo não passam as duas.
     const ids = [...new Set(linhas.map((l) => l.produtoId))];
@@ -194,7 +185,13 @@ loja.post('/pedidos', limites.pedidos, clienteOpcional, asyncHandler(async (req,
     if (total>99999999.99) throw httpError(400, 'O valor do pedido excede o limite permitido.');
     let codigo = gerarCodigoPedido();
 
-    const valoresPedido = [L.id, req.clienteId, codigo, subtotal, frete, total, pagamento, entrega.nome, entrega.email, entrega.telefone, entrega.endereco, entrega.cidade, entrega.estado, entrega.cep];
+    let clienteId = req.contaCliente?.perfilId ?? null;
+    if (req.contaCliente && !clienteId) {
+      const {nome,email} = req.contaCliente;
+      const [perfil] = await conn.execute("INSERT INTO clientes (loja_id,nome,email,senha_hash,email_confirmado) VALUES (?,?,?,'!',1) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",[L.id,nome,email]);
+      clienteId = perfil.insertId;
+    }
+    const valoresPedido = [L.id, clienteId, codigo, subtotal, frete, total, pagamento, entrega.nome, entrega.email, entrega.telefone, entrega.endereco, entrega.cidade, entrega.estado, entrega.cep];
     const [r] = await inserirPedido(conn,
       `INSERT INTO pedidos (loja_id, cliente_id, codigo, subtotal, frete, total, forma_pagamento, nome_cliente, email_cliente, telefone, endereco, cidade, estado, cep, canal, metodo_entrega)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'loja_virtual','entrega')`,
@@ -208,6 +205,12 @@ loja.post('/pedidos', limites.pedidos, clienteOpcional, asyncHandler(async (req,
         [r.insertId, i.produto_id, i.nome, i.modelo, i.preco, i.quantidade, i.variacao_id,i.sku]);
     }
 
+    const resposta = { codigo, subtotal, frete, total, pagamento, gateway: L.mp_access_token ? {tipo:'erro'} : null };
+    if (chave) {
+      await conn.execute(`UPDATE tentativas_checkout SET pedido_id=?, resposta=?,
+        cobranca_pendente_em=IF(?,NOW(),NULL) WHERE loja_id=? AND chave=?`,
+        [pedidoId, JSON.stringify(resposta), Boolean(L.mp_access_token), L.id, chave]);
+    }
     await conn.commit();
     conn.release();
     liberada = true;
@@ -226,7 +229,12 @@ loja.post('/pedidos', limites.pedidos, clienteOpcional, asyncHandler(async (req,
         gateway = { tipo: 'erro' };
       }
     }
-    return res.status(201).json({ codigo, subtotal, frete, total, pagamento, gateway });
+    resposta.gateway = gateway;
+    if (chave && L.mp_access_token) {
+      await pool.execute('UPDATE tentativas_checkout SET resposta=?, cobranca_pendente_em=NULL WHERE loja_id=? AND chave=?',
+        [JSON.stringify(resposta), L.id, chave]);
+    }
+    return res.status(201).json(comInstrucaoPix(resposta, L));
   } catch (err) {
     if (!liberada) await conn.rollback();
     throw err;
@@ -236,12 +244,18 @@ loja.post('/pedidos', limites.pedidos, clienteOpcional, asyncHandler(async (req,
 }));
 
 // ---------- Mercado Pago: a tela de confirmação pergunta aqui se o pedido já foi pago ----------
+// A chave do lojista só acompanha um pedido Pix manual, inclusive ao retomá-lo.
+function comInstrucaoPix(pedido, loja) {
+  if (pedido.pagamento === 'pix' && !pedido.gateway && loja.chave_pix) return { ...pedido, chave_pix: loja.chave_pix };
+  return pedido;
+}
+
 const ultimaConsulta = new Map();
-loja.get('/pedidos/:codigo/status', asyncHandler(async (req, res) => {
+loja.post('/pedidos/:codigo/status', asyncHandler(async (req, res) => {
   const codigo = String(req.params.codigo).toUpperCase();
-  const email = texto(req.query.email, 160).toLowerCase();
+  const email = texto(req.body.email, 160).toLowerCase();
   if (!/^JL-[0-9A-F]{6}(?:[0-9A-F]{10})?$/.test(codigo) || !email) throw httpError(404, 'Pedido não encontrado.');
-  const [[p]] = await pool.query('SELECT * FROM pedidos WHERE codigo = ? AND loja_id = ? AND email_cliente = ?', [codigo, req.loja.id, email]);
+  const [[p]] = await pool.query('SELECT * FROM pedidos WHERE codigo = ? AND loja_id = ? AND BINARY LOWER(email_cliente) = BINARY ?', [codigo, req.loja.id, email]);
   if (!p) throw httpError(404, 'Pedido não encontrado.');
   let status = p.status;
   if (status === 'novo' && req.loja.mp_access_token && Date.now() - (ultimaConsulta.get(codigo) || 0) > 4000) {

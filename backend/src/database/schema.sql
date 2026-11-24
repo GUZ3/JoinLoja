@@ -97,6 +97,15 @@ CREATE TABLE IF NOT EXISTS banners (
   FOREIGN KEY (loja_id) REFERENCES lojas(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS contas_clientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  email VARCHAR(160) COLLATE utf8mb4_bin NOT NULL UNIQUE,
+  senha_hash VARCHAR(100) NOT NULL,
+  versao_sessao INT NOT NULL DEFAULT 1,
+  email_confirmado TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS clientes (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   loja_id     INT NOT NULL,
@@ -104,7 +113,7 @@ CREATE TABLE IF NOT EXISTS clientes (
   email       VARCHAR(160) NOT NULL,
   senha_hash  VARCHAR(100) NOT NULL,
   versao_sessao INT NOT NULL DEFAULT 1,
-  email_confirmado TINYINT(1) NOT NULL DEFAULT 1,
+  email_confirmado TINYINT(1) NOT NULL DEFAULT 0,
   criado_em   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_cliente_loja_email (loja_id, email),   -- cada loja tem seus clientes
   FOREIGN KEY (loja_id) REFERENCES lojas(id) ON DELETE CASCADE
@@ -135,12 +144,25 @@ CREATE TABLE IF NOT EXISTS pedidos (
   mp_status        VARCHAR(30) NULL,    -- último status informado pelo Mercado Pago
   alerta_pagamento VARCHAR(255) NULL,
   expira_em        DATETIME NULL,
+  rever_reserva_em DATETIME NULL,
   baixou_estoque   TINYINT(1) NOT NULL DEFAULT 1,   -- se descontou do estoque (cancelar devolve só nesse caso)
   criado_em        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_pedidos_loja_data (loja_id, criado_em),
   FOREIGN KEY (loja_id)    REFERENCES lojas(id) ON DELETE CASCADE,
   FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tentativas_checkout (
+  loja_id INT NOT NULL,
+  chave CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  resumo CHAR(64) CHARACTER SET ascii NOT NULL,
+  pedido_id INT NULL,
+  resposta MEDIUMTEXT NULL,
+  cobranca_pendente_em DATETIME NULL,
+  PRIMARY KEY (loja_id, chave),
+  FOREIGN KEY (loja_id) REFERENCES lojas(id) ON DELETE CASCADE,
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS pedido_itens (
   id          INT AUTO_INCREMENT PRIMARY KEY,

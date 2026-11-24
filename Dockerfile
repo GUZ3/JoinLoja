@@ -6,7 +6,7 @@ WORKDIR /app
 COPY backend/package*.json backend/
 RUN cd backend && npm ci --omit=dev
 
-COPY backend backend
+COPY backend/src backend/src
 COPY frontend frontend
 
 ENV NODE_ENV=production PORT=3000 UPLOAD_DIR=/data/uploads

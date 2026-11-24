@@ -15,7 +15,7 @@ nunca localhost. Veja **CONFIGURAR-EMAIL.md** para configurar e testar sem alter
 - As portas **80** e **443** liberadas no firewall do servidor.
 
 ## Passo a passo
-1. Copie a pasta do projeto para o servidor (`scp`, Git ou FileZilla).
+1. Envie os arquivos de aplicação seguindo a seção 3 de [DEPLOY-VULTR.md](DEPLOY-VULTR.md).
 2. Dentro da pasta, crie o arquivo de configuração:
    ```
    cp .env.example .env
@@ -26,6 +26,7 @@ nunca localhost. Veja **CONFIGURAR-EMAIL.md** para configurar e testar sem alter
    `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` (remetente autorizado pelo seu provedor de e-mail).
    Porta SMTP 587 usa `SMTP_SECURE=false` com STARTTLS; porta 465 usa `SMTP_SECURE=true`.
    Em produção o envio exige conexão criptografada e valida o certificado.
+   Preencha `PRIVACIDADE_CONTROLADOR` com o nome da pessoa ou empresa responsável pela plataforma e `PRIVACIDADE_EMAIL` com a caixa monitorada que recebe solicitações dos titulares. Quando houver encarregado designado, identifique-o em `PRIVACIDADE_ENCARREGADO`. O canal publicado também recebe pedidos de visitantes e fornecedores.
    Para gerar o `JWT_SECRET`:
    ```
    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -51,6 +52,17 @@ demonstração existentes também serão importadas; revise-as antes de publicar
 não remove nem desativa automaticamente contas do banco.
 
 ## Dia a dia
+
+### Atendimento de privacidade
+
+Confira em `/privacidade.html` a identificação e o endereço publicados. Envie e responda uma mensagem de teste antes de receber dados reais. Encaminhe à loja responsável as solicitações referentes a uma compra ou a um fornecimento, acompanhando a resposta.
+
+Registre a data, o pedido e a resposta com acesso restrito. Antes de fornecer dados ou realizar alterações, confirme a identidade na medida necessária. Confira o cadastro global, o perfil da loja e os pedidos de visitante separadamente. Para correções ou eliminações, avalie as obrigações de guarda e informe o titular sobre os dados conservados e o motivo. Quando cabível, comunique a alteração aos destinatários dos dados.
+
+Defina e aplique os prazos de guarda para pedidos, cadastros, registros de acesso, exportações e backups de acordo com a finalidade e as obrigações aplicáveis. O sistema limpa códigos e links vencidos automaticamente. A guarda dos demais registros e o descarte das cópias dependem da operação. Documente também os prestadores que recebem dados, os acessos autorizados e o responsável por avaliar e comunicar incidentes. [Lei Geral de Proteção de Dados Pessoais](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm)
+
+### Comandos
+
 | Tarefa | Comando |
 |---|---|
 | Ver o que está acontecendo (erros, pedidos) | `docker compose logs -f app` |
@@ -93,7 +105,7 @@ o HTTPS e use `TRUST_PROXY=1`. A pasta `uploads/` precisa ficar num disco que n�
   Os pedidos antigos ainda novos recebem esse prazo contado da primeira atualização.
 - Cancelar no painel não cancela nem estorna a cobrança no gateway. Pagamentos tardios, duplicados,
   estornos parciais e contestações ficam sinalizados para conferência no Mercado Pago.
-- Veja **ATUALIZACAO-E-TESTES.md** para os testes de atualização, segurança e estoque.
+- Para executar os testes unitários e de interface, rode `npm test` na pasta `backend`.
 # Administração da plataforma
 
 Consulte `PAINEL-SUPREMO.md` para configurar a primeira conta administrativa no servidor.

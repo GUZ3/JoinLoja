@@ -9,13 +9,17 @@ const e = process.env;
 const flag = (valor, padrao) => (valor === undefined || valor === '' ? padrao : ['1', 'true', 'sim', 'yes'].includes(String(valor).toLowerCase()));
 const isProd = e.NODE_ENV === 'production';
 const SEGREDO_PADRAO = 'segredo-de-desenvolvimento';
+const segredoInseguro = (s) => !s || s.length < 32 || /troque|segredo|exemplo|changeme|senha/i.test(s);
+const usarChaveLocal = !isProd && segredoInseguro(e.JWT_SECRET);
 
 const env = {
   isProd,
   port: Number(e.PORT) || 3000,
   // Hospedagens como alwaysdata fornecem o endereço interno em HOST ou IP.
-  host: e.HOST || e.IP || undefined,
-  jwtSecret: e.JWT_SECRET || SEGREDO_PADRAO,
+  host: e.HOST || e.IP || (isProd ? undefined : '127.0.0.1'),
+  jwtSecret: usarChaveLocal ? require('./segredo-local')(path.resolve(__dirname, '../..')) : e.JWT_SECRET,
+  // Permite ler tokens de pagamento locais anteriores à criação da chave privada.
+  mpChaveLegada: usarChaveLocal && !e.MP_CRYPTO_KEY ? (e.JWT_SECRET || SEGREDO_PADRAO) : null,
   supremo: {email:(e.SUPREMO_EMAIL||'').trim().toLowerCase(),senhaHash:e.SUPREMO_SENHA_HASH||''},
   db: {
     host: e.DB_HOST || '127.0.0.1',
@@ -35,6 +39,11 @@ const env = {
   trustProxy: e.TRUST_PROXY ? (Number.isNaN(Number(e.TRUST_PROXY)) ? e.TRUST_PROXY : Number(e.TRUST_PROXY)) : false,
   // Opcional: slug de uma loja. Se definido, o endereço principal do site (/) abre direto essa vitrine.
   lojaPadrao: (e.LOJA_PADRAO || '').trim(),
+  privacidade: {
+    controlador: (e.PRIVACIDADE_CONTROLADOR || '').trim(),
+    email: (e.PRIVACIDADE_EMAIL || '').trim(),
+    encarregado: (e.PRIVACIDADE_ENCARREGADO || '').trim(),
+  },
   // Endereço público do site (ex.: https://joinloja.com.br). Com https, o Mercado Pago avisa pagamentos por webhook.
   publicUrl: (e.PUBLIC_URL || '').trim().replace(/\/+$/, ''),
   permitirCadastroLoja: flag(e.PERMITIR_CADASTRO_LOJA, true),
@@ -53,10 +62,13 @@ env.urlBase = () => origemPublica(env.publicUrl || (isProd ? '' : `http://localh
 env.validarProducao = () => {
   if (!isProd) return;
   const problemas = [];
-  if (env.jwtSecret === SEGREDO_PADRAO || env.jwtSecret.length < 32 || /troque|segredo|exemplo|changeme|senha/i.test(env.jwtSecret)) {
+  if (segredoInseguro(env.jwtSecret)) {
     problemas.push('JWT_SECRET precisa ser um texto ALEATÓRIO com 32+ caracteres (não use o de exemplo). Gere um com: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"');
   }
   if (!env.db.password) problemas.push('DB_PASSWORD está vazio. Use uma senha para o banco em produção.');
+  if (!env.privacidade.controlador || !require('../utils').emailValido(env.privacidade.email)) {
+    problemas.push('Preencha PRIVACIDADE_CONTROLADOR e PRIVACIDADE_EMAIL com a identificação pública e o canal de atendimento aos titulares.');
+  }
   try { env.urlBase(); } catch (e) { problemas.push(e.message); }
   if (!env.smtp.host || !env.smtp.from) problemas.push('Configure SMTP_HOST e MAIL_FROM para os links de segurança por e-mail.');
   if (env.smtp.user && !env.smtp.password) problemas.push('SMTP_PASSWORD está vazio. Configure a senha de app do serviço de e-mail.');

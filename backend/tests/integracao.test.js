@@ -9,6 +9,7 @@ process.env.NODE_ENV = 'test';
 const fsTeste=require('fs'),pathTeste=require('path'),tempTeste=require('os').tmpdir();
 const uploadsTeste=fsTeste.mkdtempSync(pathTeste.join(tempTeste,'joinloja-test-'));
 process.env.UPLOAD_DIR=uploadsTeste;
+process.env.LOJA_PADRAO='';
 process.env.SUPREMO_EMAIL='';process.env.SUPREMO_SENHA_HASH='';
 process.env.JWT_SECRET = crypto.randomBytes(48).toString('hex');
 process.env.RATE_LIMIT_AUTH = '1000';
@@ -56,6 +57,18 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
     const corpoLoja = { nomeLoja: 'Loja Teste', email: 'lojista@example.com', senha };
     let lojistaToken, clienteToken, produtoId, lojaId;
     const ultimoCodigo = () => emails.at(-1).texto.match(/\n\n(\d{8})\n\n/)[1];
+
+    await t.test('política de scripts cobre a entrada, a administração e a vitrine', async () => {
+      for (const pagina of ['/', '/plataforma.html', '/supremo.html', '/admin.html', '/loja.html']) {
+        const resposta = await fetch(new URL(pagina, base));
+        assert.equal(resposta.status, 200);
+        const csp = resposta.headers.get('content-security-policy');
+        assert.match(csp, /script-src 'self';/);
+        if (['/admin.html', '/loja.html'].includes(pagina)) assert.doesNotMatch(csp, /script-src-attr 'none'/);
+        else assert.match(csp, /script-src-attr 'none'/);
+        assert.doesNotMatch(await resposta.text(), /<script\b(?![^>]*\bsrc=)[^>]*>/i);
+      }
+    });
 
     await t.test('cadastro exige código de confirmação sem expor o código na resposta pública', async () => {
       const r = await req('/auth/registro', corpoLoja);
@@ -120,7 +133,40 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
       assert.equal(await estoque(), 30);
       await req(`/painel/pedidos/${p.id}/status`, { status: 'cancelado' }, lojistaToken, 'PATCH');
       assert.equal(await estoque(), 30);
-      const status = await req(`/lojas/loja-teste/pedidos/${p.codigo}/status?email=cliente%40example.com`); assert.equal(status.status, 200);
+      const status = await req(`/lojas/loja-teste/pedidos/${p.codigo}/status`, {email:'cliente@example.com'}); assert.equal(status.status, 200);
+    });
+    await t.test('aviso público identifica a loja e mostra o canal de privacidade configurado', async () => {
+      const anterior = env.privacidade;
+      env.privacidade = {controlador:'Operador & Cia', email:'direitos@example.com', encarregado:'Atendimento de teste'};
+      try {
+        const pagina = await fetch(new URL('/privacidade.html?loja=loja-teste', base));
+        assert.equal(pagina.status, 200);
+        const html = await pagina.text();
+        for (const trecho of ['Operador &amp; Cia', 'mailto:direitos@example.com', 'Atendimento de teste', 'Loja Teste', 'como visitante']) assert.ok(html.includes(trecho), trecho);
+        assert.doesNotMatch(html, /{{\w+}}/);
+      } finally { env.privacidade = anterior; }
+    });
+    await t.test('chave Pix manual só acompanha a compra correspondente, inclusive na retomada', async () => {
+      const chave = 'pix-loja@example.com';
+      const [loja] = await pool.execute("INSERT INTO lojas (lojista_id, nome, slug, chave_pix) SELECT lojista_id, 'Teste Pix', 'teste-pix', ? FROM lojas WHERE id=?", [chave, lojaId]);
+      try {
+        const rota = '/lojas/teste-pix';
+        assert.ok(!JSON.stringify((await req(rota+'/catalogo')).data).includes(chave));
+        const [produto] = await pool.execute("INSERT INTO produtos (loja_id, nome, preco, estoque) VALUES (?, 'Teste de privacidade', 10, 2)", [loja.insertId]);
+        const corpo = {itens:[{produtoId:produto.insertId, modelo:'Único', quantidade:1}], entrega:{...entrega, telefone:''}, pagamento:'pix', chaveCheckout:crypto.randomBytes(16).toString('hex')};
+        const pix = await req(rota+'/pedidos', corpo);
+        assert.equal(pix.status, 201, JSON.stringify(pix.data));
+        assert.equal(pix.data.chave_pix, chave);
+        const repetido = await req(rota+'/pedidos', corpo);
+        assert.equal(repetido.status, 200);
+        assert.deepEqual(repetido.data, pix.data);
+        const status = rota+'/pedidos/'+pix.data.codigo+'/status';
+        assert.equal((await req(status, {email:'outro@example.com'})).status, 404);
+        assert.equal((await req(status, {email:entrega.email})).status, 200);
+        const cartao = await req(rota+'/pedidos', {...corpo, pagamento:'cartao', chaveCheckout:crypto.randomBytes(16).toString('hex')});
+        assert.equal(cartao.status, 201);
+        assert.ok(!JSON.stringify(cartao.data).includes(chave));
+      } finally { await pool.execute('DELETE FROM lojas WHERE id=?', [loja.insertId]); }
     });
     await t.test('estoque insuficiente não cria pedido e não deixa estoque negativo', async () => {
       const r = await req('/lojas/loja-teste/pedidos', { itens: [{ produtoId, modelo: 'P', quantidade: 31 }], entrega, pagamento: 'pix' });
@@ -340,7 +386,7 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
         await contas.enviarCodigo('lojista', dono, 'recuperar');
         assert.match(ultimoCodigo(),/^\d{8}$/);assert.doesNotMatch(emails.at(-1).texto,/https?:\/\/|token=/);
         env.publicUrl = 'https://lojas.exemplo.com.br';
-        await contas.enviarCodigo('cliente', { id: 1, email: 'cliente@example.com' }, 'recuperar');
+        await contas.enviarCodigo('joinloja', { id: 1, email: 'cliente@example.com' }, 'recuperar');
         assert.match(ultimoCodigo(),/^\d{8}$/);assert.doesNotMatch(emails.at(-1).texto,/https?:\/\/|token=/);
       } finally { env.publicUrl = anterior; }
     });
@@ -371,17 +417,84 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
         assert.deepEqual((await Promise.all([usar('00000010'),usar('00000010')])).map(r=>r.status).sort(),[200,400]);
       } finally {crypto.randomInt=original;}
     });
-    await t.test('código de cliente fica restrito à loja e links antigos ainda válidos são preservados', async () => {
+    await t.test('conta global recupera cadastros antigos após comprovar o e-mail e isola pedidos por loja', async () => {
       const endereco='multiloja@example.com';
-      const [a]=await pool.query('INSERT INTO clientes (loja_id,nome,email,senha_hash,email_confirmado) VALUES (?,?,?,?,0)',[lojaId,'Cliente A',endereco,await bcrypt.hash(senha,4)]);
-      await pool.query('INSERT INTO clientes (loja_id,nome,email,senha_hash,email_confirmado) VALUES (?,?,?,?,0)',[1,'Cliente B',endereco,await bcrypt.hash(senha,4)]);
-      await req('/lojas/loja-teste/clientes/reenviar-confirmacao',{email:endereco});const codigo=ultimoCodigo();
-      assert.equal((await req('/lojas/legado/clientes/confirmar-email',{email:endereco,codigo})).status,400);
-      assert.equal((await req('/lojas/loja-teste/clientes/confirmar-email',{email:endereco,codigo})).status,200);
-      const token=crypto.randomBytes(32).toString('hex');
-      await pool.query('INSERT INTO tokens_conta (token_hash,tipo,usuario_id,finalidade,expira_em) VALUES (?,?,?,?,DATE_ADD(NOW(),INTERVAL 10 MINUTE))',[crypto.createHash('sha256').update(token).digest('hex'),'cliente',a.insertId,'recuperar']);
-      assert.equal((await req('/lojas/loja-teste/clientes/redefinir-senha',{token,novaSenha:nova,confirmarSenha:nova})).status,200);
-      assert.equal((await req('/lojas/loja-teste/clientes/redefinir-senha',{token,novaSenha:nova,confirmarSenha:nova})).status,400);
+      for (const id of [lojaId,1]) await pool.query('INSERT INTO clientes (loja_id,nome,email,senha_hash,email_confirmado) VALUES (?,?,?,?,1)',[id,'Cliente',endereco,await bcrypt.hash(senha,4)]);
+      await require('../src/database/migrate')({silencioso:true});
+      assert.equal((await req('/clientes/login',{email:endereco,senha})).status,401);
+      await req('/clientes/esqueci-senha',{email:endereco});
+      assert.equal((await req('/lojas/legado/clientes/redefinir-senha',{email:endereco,codigo:ultimoCodigo(),novaSenha:nova,confirmarSenha:nova})).status,200);
+      const login = await req('/lojas/loja-teste/clientes/login',{email:endereco,senha:nova});
+      assert.equal(login.status,200);
+      const token = login.data.token;
+      const compra = await req('/lojas/loja-teste/pedidos',{itens:[{produtoId,modelo:'P',quantidade:1}],entrega,pagamento:'pix'},token);
+      assert.equal(compra.status,201,JSON.stringify(compra.data));
+      assert.ok((await req('/lojas/loja-teste/meus-pedidos',null,token)).data.some(p=>p.codigo===compra.data.codigo));
+      assert.deepEqual((await req('/lojas/legado/meus-pedidos',null,token)).data,[]);
+    });
+    await t.test('migração revoga a senha copiada e preserva a recuperação já comprovada', async () => {
+      const endereco='importado@example.com';
+      const hash=await bcrypt.hash(senha,4);
+      await pool.execute('INSERT INTO clientes (loja_id,nome,email,senha_hash,email_confirmado) VALUES (?,?,?,?,1)',[lojaId,'Importado',endereco,hash]);
+      const [antiga]=await pool.execute('INSERT INTO contas_clientes (nome,email,senha_hash,email_confirmado) VALUES (?,?,?,1)',['Importado',endereco,hash]);
+      const token=require('../src/middlewares/auth').assinar({tipo:'joinloja',id:antiga.insertId,versao:1});
+      const migrar=require('../src/database/migrate');
+      await migrar({silencioso:true});
+      assert.equal((await req('/clientes/login',{email:endereco,senha})).status,401);
+      assert.equal((await req('/lojas/loja-teste/meus-pedidos',null,token)).status,401);
+      await req('/clientes/esqueci-senha',{email:endereco});
+      assert.equal((await req('/clientes/redefinir-senha',{email:endereco,codigo:ultimoCodigo(),novaSenha:nova,confirmarSenha:nova})).status,200);
+      await migrar({silencioso:true});
+      assert.equal((await req('/clientes/login',{email:endereco,senha:nova})).status,200);
+    });
+    await t.test('reenvios concorrentes reservam uma unidade e geram uma única cobrança', async () => {
+      require('../src/middlewares/limites').pedidos.resetKey('127.0.0.1');
+      const rota='/lojas/loja-teste/pedidos';
+      const corpo={chaveCheckout:crypto.randomBytes(16).toString('hex'),itens:[{produtoId,modelo:'P',quantidade:1}],entrega,pagamento:'pix'};
+      const original=mp.cobrar;
+      let liberar, chamadas=0;
+      const espera=new Promise(resolve=>{liberar=resolve;});
+      const inicial=await estoque();
+      try {
+        await pool.execute('UPDATE lojas SET mp_access_token=? WHERE id=?',['teste',lojaId]);
+        mp.cobrar=async ()=>{chamadas++; await espera; return {paymentId:'12345',gateway:{tipo:'pix',qr_code:'codigo-teste'}};};
+        const requisicoes=[req(rota,corpo),req(rota,corpo)];
+        const pendente=await Promise.race(requisicoes);
+        liberar();
+        const resultados=await Promise.all(requisicoes);
+        assert.equal(pendente.status,503);
+        const criada=resultados.find(r=>r.status===201);
+        assert.ok(criada);
+        const repetida=await req(rota,corpo);
+        assert.equal(repetida.status,200);
+        assert.deepEqual(repetida.data,criada.data);
+        assert.equal((await req(rota,{...corpo,pagamento:'boleto'})).status,409);
+        assert.equal(chamadas,1);
+        assert.equal(await estoque(),inicial-1);
+      } finally {
+        liberar(); mp.cobrar=original;
+        await pool.execute('UPDATE lojas SET mp_access_token=NULL WHERE id=?',[lojaId]);
+      }
+    });
+    await t.test('reservas em análise cedem lugar ao próximo lote de pedidos vencidos', async () => {
+      const verificar=require('../src/reservas').verificar;
+      const original=mp.consultar;
+      const vencidos=Array.from({length:51},(_,i)=>[i<50?1:lojaId,'fila-'+i,1,1,'pix','Fila','fila@example.com','1','Rua','Joinville','SC','89200-000',new Date(Date.now()-3600000+i*1000)]);
+      try {
+        await pool.query('INSERT INTO pedidos (loja_id,codigo,subtotal,total,forma_pagamento,nome_cliente,email_cliente,telefone,endereco,cidade,estado,cep,expira_em) VALUES ?', [vencidos]);
+        await pool.execute('UPDATE lojas SET mp_access_token=? WHERE id=1',[require('../src/crypto').cifrar('teste')]);
+        mp.consultar=async (_,codigo)=>({id:codigo,status:'in_process',external_reference:codigo,currency_id:'BRL'});
+        await verificar();
+        const [[adiadas]]=await pool.query("SELECT COUNT(*) AS n FROM pedidos WHERE codigo LIKE 'fila-%' AND rever_reserva_em>NOW()");
+        assert.equal(adiadas.n,50);
+        await verificar();
+        const [[ultimo]]=await pool.query("SELECT status FROM pedidos WHERE codigo='fila-50'");
+        assert.equal(ultimo.status,'cancelado');
+      } finally {
+        mp.consultar=original;
+        await pool.query("DELETE FROM pedidos WHERE codigo LIKE 'fila-%'");
+        await pool.query('UPDATE lojas SET mp_access_token=NULL WHERE id=1');
+      }
     });
     await t.test('SMTP indisponível gera erro claro para qualquer e-mail, sem alegar envio', async () => {
       const email = require('../src/email'); const prepararOriginal = email.preparar;
@@ -399,7 +512,8 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
       try {
         email.enviar = async () => { throw Object.assign(new Error('Falha simulada'), { code: 'EMAIL_REJECTED' }); };
         const r = await req('/auth/esqueci-senha', { email: 'legado@example.com' });
-        assert.equal(r.status, 503);
+        assert.equal(r.status, 200);
+        assert.deepEqual(r, await req('/auth/esqueci-senha', {email:'inexistente@example.com'}));
         const [[tokens]] = await pool.query("SELECT COUNT(*) AS total FROM codigos_conta WHERE tipo = 'lojista' AND usuario_id = ?", [legado.id]);
         assert.equal(tokens.total, 0);
       } finally { email.enviar = enviarOriginal; }
@@ -441,7 +555,7 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
         assert.equal((await req('/painel/loja',null,token)).status,400);
         assert.equal((await req('/supremo/lojas/'+lojaId+'/gerenciar',{},token)).status,200);
         assert.equal((await gestao('/loja')).data.slug,'loja-teste');
-        assert.equal((await gestao('/loja',null,donoToken,1)).data.slug,'loja-teste');
+        assert.equal((await gestao('/loja',null,donoToken,1)).status,401);
         assert.equal((await gestao('/conta',{nome:'Indevido'},token,lojaId,'PUT')).status,403);
         for (const caminho of ['/conta/', '/CONTA', '/SENHA/']) {
           assert.equal((await gestao(caminho,{nome:'Indevido',atual:senha,nova},token,lojaId,'PUT')).status,403);
@@ -454,7 +568,7 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
         assert.equal((await req('/painel/loja',null,donoToken)).status,200);
         assert.equal((await fetch(base+'/lojas/loja-teste/mp/webhook?type=payment&data.id=1',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,200);
         const [[pedido]]=await pool.query('SELECT codigo,email_cliente FROM pedidos WHERE loja_id=? LIMIT 1',[lojaId]);
-        assert.equal((await req('/lojas/loja-teste/pedidos/'+pedido.codigo+'/status?email='+encodeURIComponent(pedido.email_cliente))).status,200);
+        assert.equal((await req('/lojas/loja-teste/pedidos/'+pedido.codigo+'/status',{email:pedido.email_cliente})).status,200);
         assert.equal((await req('/supremo/lojas/'+lojaId+'/status',{ativa:true},token,'PATCH')).status,200);
         assert.equal((await req('/lojas/loja-teste/catalogo')).status,200);
         assert.equal((await req('/supremo/lojas/'+lojaId+'/encerrar-acessos',{},token)).status,200);
@@ -525,6 +639,7 @@ test('API, segurança, migração, pagamentos e estoque em MySQL isolado', { tim
       const auditoria=(await req('/supremo/auditoria',null,token)).data;
       assert.ok(auditoria.some(a=>a.acao==='Excluiu loja'&&a.loja_nome.includes('Loja Conta A')));
       assert.ok(auditoria.some(a=>a.acao==='Excluiu conta do lojista'));
+      assert.doesNotMatch(JSON.stringify(auditoria), /titular-(acesso|novo)@example\.com/);
       assert.ok(!JSON.stringify(auditoria).includes(senhaAdmin));assert.ok(!JSON.stringify(auditoria).includes(nova));
     });
   } finally {

@@ -11,7 +11,7 @@ const Admin = (() => {
   const gestao=Number(new URLSearchParams(location.search).get('gestao'))||0;
   const armazenamento=gestao?sessionStorage:localStorage;
   const TOKEN = gestao?'jl_supremo_token':'jl_token', LOJA = gestao?'jl_gestao_loja_'+gestao:'jl_loja', USER = gestao?'jl_gestao_usuario_'+gestao:'jl_user';
-  const cabecalhos=()=>({Authorization:'Bearer '+armazenamento.getItem(TOKEN),...(gestao?{'X-JoinLoja-Loja':String(gestao)}:{})});
+  const cabecalhos=()=>({Authorization:'Bearer '+armazenamento.getItem(TOKEN),...((gestao || loja?.id)?{'X-JoinLoja-Loja':String(gestao || loja.id)}:{})});
   const view = document.getElementById('view');
   const lerJSON = (k) => { try { return JSON.parse(armazenamento.getItem(k) || 'null'); } catch { return null; } };
   let loja = lerJSON(LOJA);
@@ -69,23 +69,23 @@ const Admin = (() => {
 
   function desenharAuth() {
     if (location.hash.startsWith('#/validar-conta')) { authScreen.innerHTML = JL.conta.telaLink(); return; }
+    if (location.hash === '#/recuperar-senha' || location.hash === '#/confirmar-cadastro') {
+      authScreen.innerHTML = JL.conta.solicitacao(location.hash === '#/recuperar-senha' ? 'recuperar' : 'confirmar');
+      return;
+    }
     const entrarModo = modoAuth === 'entrar';
-    const recuperarModo = modoAuth === 'recuperar';
-    const titulo = recuperarModo ? 'Recuperar senha' : (entrarModo ? 'Bem-vindo de volta!' : 'Crie sua loja');
-    const sub = recuperarModo ? 'Receba um código seguro no seu e-mail.' : (entrarModo ? 'Entre para gerenciar sua loja.' : 'Sua loja online fica pronta na hora.');
+    const titulo = entrarModo ? 'Bem-vindo de volta!' : 'Crie sua loja';
+    const sub = entrarModo ? 'Entre para gerenciar sua loja.' : 'Sua loja online fica pronta na hora.';
     const corpo = entrarModo ? `
       <form id="form-entrar" onsubmit="Admin.entrar(event)" novalidate>
         <div class="jl-auth-erro" id="auth-error" role="alert"></div>
         <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" type="email" name="email" required placeholder="seu@email.com" autocomplete="email"></div>
         ${JL.senha.campo({ name: 'senha', label: 'Senha', placeholder: 'Sua senha' })}
-        <div class="jl-auth-troca" style="margin-top: -8px; margin-bottom: 16px;"><button type="button" onclick="Admin.abaAuth('recuperar')">Esqueci minha senha</button></div>
-        <div class="jl-auth-troca"><button type="button" onclick="Admin.abaAuth('recuperar')">Reenviar confirmação de cadastro</button></div>
+        <div class="jl-auth-troca" style="margin-top: -8px; margin-bottom: 16px;"><a href="#/recuperar-senha">Esqueci minha senha</a></div>
+        <div class="jl-auth-troca"><a href="#/confirmar-cadastro">Reenviar confirmação de cadastro</a></div>
         <button class="jl-auth-btn" type="submit">Entrar</button>
       </form>
       ${cadastroAberto ? '<div class="jl-auth-troca">Ainda não tem loja? <button type="button" onclick="Admin.abaAuth(\'criar\')">Criar minha loja</button></div>' : ''}`
-      : recuperarModo ? `
-      ${JL.conta.formulario()}
-      <div class="jl-auth-troca"><button type="button" onclick="Admin.abaAuth('entrar')">Voltar para entrar</button></div>`
       : `
       <form id="form-criar" onsubmit="Admin.criarLoja(event)" novalidate>
         <div class="jl-auth-erro" id="auth-error" role="alert"></div>
@@ -109,7 +109,6 @@ const Admin = (() => {
 
   function abaAuth(aba) {
     if (aba === 'criar' && cadastroAberto) modoAuth = 'criar';
-    else if (aba === 'recuperar') modoAuth = 'recuperar';
     else modoAuth = 'entrar';
     desenharAuth();
     const primeiro = authScreen.querySelector('input');
@@ -385,7 +384,7 @@ const Admin = (() => {
   function celulaCSV(v) {
     let t = String(v ?? '');
     // Proteção: texto que começa com = + - @ viraria fórmula no Excel (pode executar coisas)
-    if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(,\d+)?$/.test(t)) t = "'" + t;
+    if ((/^[\t\r\n]/.test(t) || /^[=+\-@]/.test(t.trimStart())) && !/^-?\d+(,\d+)?$/.test(t)) t = "'" + t;
     return `"${t.replace(/"/g, '""')}"`;
   }
 
@@ -1261,7 +1260,7 @@ const Admin = (() => {
       <form id="form-loja" onsubmit="Admin.salvarLoja(event)">
         <div class="settings-card">
           <div class="settings-card-title">Endereço da sua loja</div>
-          <div class="link-box"><span>${esc(link)}</span><button type="button" class="btn btn-outline btn-sm" onclick="Admin.copiar('${esc(link)}')"><i class="fas fa-copy"></i> Copiar</button></div>
+          <div class="link-box"><span>${esc(link)}</span><button type="button" class="btn btn-outline btn-sm" data-link="${esc(link)}" onclick="Admin.copiar(this.dataset.link)"><i class="fas fa-copy"></i> Copiar</button></div>
           <div class="small-muted">Este é o link para enviar aos seus clientes.</div>
         </div>
         <div class="settings-card">
@@ -1469,7 +1468,11 @@ const Admin = (() => {
   let ultimaBoa = '#/home';
   async function rotear() {
     if (location.hash.startsWith('#/validar-conta')) { desenharAuth(); authScreen.classList.add('show'); return; }
-    if (!loja || !armazenamento.getItem(TOKEN)) return;
+    if (!loja || !armazenamento.getItem(TOKEN)) {
+      desenharAuth();
+      authScreen.querySelector('.jl-conta .jl-auth-titulo')?.focus();
+      return;
+    }
     // Endereço inventado ou adulterado (#/qualquercoisa, #/novo-produto/abc...) → volta para onde estava
     if (!rotaValida(location.hash)) {
       const [pagina] = location.hash.replace(/^#\/?/, '').split('/');
@@ -1517,6 +1520,17 @@ const Admin = (() => {
     authScreen.classList.remove('show');
     if(gestao){const voltar=document.querySelector('.topbar-user button');if(voltar){voltar.textContent='Voltar à plataforma';voltar.title='Voltar ao painel da administração';}}
     desenharCabecalho();
+    if (!gestao) api('GET','/minhas-lojas').then(lojas => {
+      const seletor = document.getElementById('seletor-loja');
+      seletor.replaceChildren(...lojas.map(l => new Option(l.nome,l.id)));
+      seletor.value = String(loja.id);
+      seletor.hidden = lojas.length < 2;
+      seletor.onchange = () => {
+        const selecionada = lojas.find(l => String(l.id) === seletor.value);
+        armazenamento.setItem(LOJA, JSON.stringify(selecionada));
+        location.replace('admin.html');
+      };
+    }).catch(erroToast);
     // o login só devolve nome e slug: busca o ícone/logo para mostrar na lateral
     api('GET', '/loja').then((l) => {
       loja.logo_url = l.logo_url; loja.favicon_url = l.favicon_url;
@@ -1533,7 +1547,7 @@ const Admin = (() => {
     cadastroAberto = c.cadastroLojaAberto !== false;
     reservaHoras = Number(c.reservaHoras) || 72;
     if (!cadastroAberto && modoAuth === 'criar') modoAuth = 'entrar';
-    if (authScreen.classList.contains('show')) desenharAuth();
+    if (!cadastroAberto && authScreen.classList.contains('show') && !authScreen.querySelector('.jl-conta')) desenharAuth();
   }).catch(() => {});
   if (localStorage.getItem('jl_dark')) { document.body.classList.add('dark'); document.getElementById('dark-toggle').checked = true; }
   window.addEventListener('hashchange', rotear);
@@ -1547,7 +1561,7 @@ const Admin = (() => {
   else { desenharAuth(); authScreen.classList.add('show'); }
 
   return {
-    abaAuth, entrar, criarLoja, sair, navigate, toggleDark, toggleMenu, copiar, filtrarLinhas, exportar,
+    abaAuth, desenharAuth, entrar, criarLoja, sair, navigate, toggleDark, toggleMenu, copiar, filtrarLinhas, exportar,
     setAba, excluirProduto, salvarProduto, enviarImagem, removerImagem, atualizarPreview, mudouIcone, statusAuto,
     enviarFotos, moverFoto, fotoPrincipal, removerFoto,
     adicionarCaracteristica, removerCaracteristica, atualizarResumoOpcoes, atualizarFotosCaracteristicas, desenharVariantes, totaisVariantes,

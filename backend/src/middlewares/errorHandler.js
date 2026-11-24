@@ -27,9 +27,7 @@ function errorHandler(err, req, res, next) { // eslint-disable-line no-unused-va
     console.error(`❌ ${req.method} ${req.path} →`, err.code || '', isProd && !err.expose ? 'Falha interna.' : err.message);
     if (!isProd && err.stack) console.error(err.stack.split('\n').slice(0, 4).join('\n'));
   }
-  const corpo = { error: msg };
-  if (!isProd && !err.expose) corpo.detalhe = err.sqlMessage || err.message; // só em desenvolvimento
-  res.status(status).json(corpo);
+  res.status(status).json({ error: msg });
 }
 
 module.exports = { notFoundHandler, errorHandler };

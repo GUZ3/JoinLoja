@@ -73,7 +73,7 @@ router.post('/login', limites.auth, asyncHandler(async (req, res) => {
   }
   const [rows] = await pool.query(
     `SELECT l.id, l.nome, l.email, l.senha_hash, l.versao_sessao, l.email_confirmado, l.ativo, s.nome AS loja_nome, s.slug, s.id AS loja_id
-       FROM lojistas l JOIN lojas s ON s.lojista_id = l.id WHERE l.email = ? LIMIT 1`, [email]);
+       FROM lojistas l JOIN lojas s ON s.lojista_id = l.id WHERE l.email = ? ORDER BY s.id LIMIT 1`, [email]);
   const u = rows[0];
   // Mesma mensagem para "email não existe" e "senha errada" (não ajuda quem tenta adivinhar).
   if (!u || !u.ativo || !(await bcrypt.compare(senha, u.senha_hash))) throw httpError(401, 'Email ou senha incorretos ou conta desativada.');

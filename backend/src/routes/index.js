@@ -16,6 +16,7 @@ router.get('/health', async (req, res) => {
 // O admin consulta isto para saber se mostra o botão "Criar minha loja".
 router.get('/config', (req, res) => res.json({ cadastroLojaAberto: env.permitirCadastroLoja, reservaHoras: env.reservaHoras, modoEmail: require('../email').modoEnvio() }));
 
+router.use('/clientes', require('./clientes.routes'));
 router.use('/auth', require('./auth.routes'));       // login/cadastro do lojista
 router.use('/supremo', require('./supremo.routes'));
 router.use('/painel', require('./painel.routes'));   // admin

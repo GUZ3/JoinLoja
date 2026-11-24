@@ -3,19 +3,20 @@
 const crypto = require('crypto');
 const env = require('./config/env');
 
-const chave = () => crypto.createHash('sha256').update('joinloja-mp:' + (process.env.MP_CRYPTO_KEY || env.jwtSecret)).digest();
+const chave = (segredo = process.env.MP_CRYPTO_KEY || env.jwtSecret) => crypto.createHash('sha256').update('joinloja-mp:' + segredo).digest();
 
 function cifrar(texto) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', chave(), iv);
   const dados = Buffer.concat([c.update(String(texto), 'utf8'), c.final()]);
-  return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), dados.toString('base64')].join('.');
+  return [env.mpChaveLegada ? 'v2' : 'v1', iv.toString('base64'), c.getAuthTag().toString('base64'), dados.toString('base64')].join('.');
 }
 
 function decifrar(valor) {
   const [v, iv, tag, dados] = String(valor).split('.');
-  if (v !== 'v1' || !iv || !tag || !dados) throw new Error('Token guardado em formato inválido.');
-  const d = crypto.createDecipheriv('aes-256-gcm', chave(), Buffer.from(iv, 'base64'));
+  if (!['v1', 'v2'].includes(v) || !iv || !tag || !dados) throw new Error('Token guardado em formato inválido.');
+  const segredoAntigo = v === 'v1' && env.mpChaveLegada;
+  const d = crypto.createDecipheriv('aes-256-gcm', chave(segredoAntigo || undefined), Buffer.from(iv, 'base64'));
   d.setAuthTag(Buffer.from(tag, 'base64'));
   return Buffer.concat([d.update(Buffer.from(dados, 'base64')), d.final()]).toString('utf8');
 }

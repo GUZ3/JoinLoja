@@ -32,7 +32,7 @@
           <i class="fa-solid fa-cart-shopping"></i><span>Carrinho</span>
           <span class="cart-badge" id="cart-badge">0</span>
         </button>
-        <button class="topbar-btn" onclick="${session ? "Store.router.navigate('conta')" : 'Store.router.goLogin()'}">
+        <button class="topbar-btn" aria-label="${session ? 'Minha conta' : 'Entrar na conta'}" onclick="${session ? "Store.router.navigate('conta')" : 'Store.router.goLogin()'}">
           <i class="fa-solid fa-user-circle" style="font-size:20px;"></i>
           <span class="${session?'user-greeting':''}">${session ? Store.utils.escapeHtml(session.nome) : 'Entrar'}</span>
         </button>
@@ -160,6 +160,7 @@
           <div class="footer-links">
             <a href="#/sobre">Sobre nós</a>
             <a href="#/politicas">Entrega e trocas</a>
+            <a href="privacidade.html?loja=${encodeURIComponent(store.slug)}">Privacidade e direitos</a>
             <a href="#/categoria">Todos os produtos</a>
           </div>
         </div>

@@ -9,14 +9,14 @@
     const loja = Store.data.getStore();
     return JL.auth.tela({
       marca: loja.nome, marcaSub: loja.descricao || 'Bem-vindo(a) à nossa loja',
-      titulo: 'Bem-vindo de volta!', sub: 'Entre para acompanhar seus pedidos.',
+      titulo: 'Entre na sua conta JoinLoja', sub: 'Use a mesma conta em todas as lojas.',
       corpo: `
         <form onsubmit="Store.actions.doLogin(event)" novalidate>
           <div class="jl-auth-erro" id="auth-erro" role="alert"></div>
           <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" type="email" name="email" placeholder="Insira seu e-mail" autocomplete="email" required></div>
           ${JL.senha.campo({name:'password', label:'Senha', placeholder:'Insira sua senha'})}
           <div class="jl-auth-troca" style="margin-top: -8px; margin-bottom: 16px;"><a href="#/recuperar-senha">Esqueci minha senha</a></div>
-          <div class="jl-auth-troca"><a href="#/recuperar-senha">Reenviar confirmação de cadastro</a></div>
+          <div class="jl-auth-troca"><a href="#/confirmar-cadastro">Reenviar confirmação de cadastro</a></div>
           <button class="jl-auth-btn" type="submit">Entrar</button>
         </form>
         <div class="jl-auth-troca">Ainda não tem conta? <a href="#/registro">Criar conta</a></div>`,
@@ -28,7 +28,7 @@
     const loja = Store.data.getStore();
     return JL.auth.tela({
       marca: loja.nome, marcaSub: loja.descricao || 'Bem-vindo(a) à nossa loja',
-      titulo: 'Crie sua conta', sub: 'Leva menos de um minuto.',
+      titulo: 'Crie sua conta JoinLoja', sub: 'Um cadastro para comprar em todas as lojas.',
       corpo: `
         <form onsubmit="Store.actions.doRegister(event)" novalidate>
           <div class="jl-auth-erro" id="auth-erro" role="alert"></div>
@@ -43,22 +43,12 @@
     });
   }
 
-  function recuperarSenha(){
-    const loja = Store.data.getStore();
-    return JL.auth.tela({
-      marca: loja.nome, marcaSub: loja.descricao || 'Bem-vindo(a) à nossa loja',
-      titulo: 'Recuperar senha', sub: 'Receba um código no seu e-mail.',
-      corpo: `${JL.conta.formulario()}
-        <div class="jl-auth-troca"><a href="#/login">Voltar para entrar</a></div>`,
-      rodape: rodape(),
-    });
-  }
-
   // Quem já está logado não precisa ver login/cadastro: vai para a conta
   const soVisitante = () => Store.state.isLoggedIn() ? {to:'#/conta'} : null;
 
   Store.router.register('login', {render: login, guard: soVisitante});
   Store.router.register('registro', {render: registro, guard: soVisitante});
-  Store.router.register('recuperar-senha', {render: recuperarSenha, guard: soVisitante});
+  Store.router.register('recuperar-senha', {render: () => JL.conta.solicitacao('recuperar'), guard: soVisitante});
+  Store.router.register('confirmar-cadastro', {render: () => JL.conta.solicitacao('confirmar'), guard: soVisitante});
   Store.router.register('validar-conta', {render: () => JL.conta.telaLink()});
 })(window);

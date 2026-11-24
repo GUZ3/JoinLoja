@@ -17,6 +17,10 @@ const { validarOpcoes, opcoesDoProduto, modelosDoProduto } = require('../variaco
 const variantes = require('../variantes');
 const router = express.Router();
 router.use(exigirLojista);
+router.get('/minhas-lojas', asyncHandler(async (req,res) => {
+  const [lojas] = await pool.execute('SELECT id,nome,slug FROM lojas WHERE lojista_id=? ORDER BY id',[req.lojista.id]);
+  res.json(lojas);
+}));
 router.param('id', (req, res, next, valor) => {
   if (!/^\d+$/.test(valor) || !Number.isSafeInteger(Number(valor)) || Number(valor) < 1) return next(httpError(400, 'Identificador inválido.'));
   next();
@@ -340,7 +344,7 @@ router.post('/pedidos', asyncHandler(async (req, res) => {
   const status = um(b.status || 'novo', STATUS.filter((s) => s !== 'cancelado'), 'Status inválido.');
   const metodo = um(b.entrega?.metodo, ENTREGAS, 'Escolha o método de entrega.');
 
-  const e = b.entrega || {};
+  const e = metodo === 'retirada' ? {} : b.entrega || {};
   const entrega = { endereco: texto(e.endereco, 255), cidade: texto(e.cidade, 80), estado: texto(e.estado, 2).toUpperCase(), cep: texto(e.cep, 12) };
   if (metodo !== 'retirada') {
     if (!entrega.endereco || !entrega.cidade) throw httpError(400, 'Informe o endereço de entrega (ou escolha "Retirada na loja").');

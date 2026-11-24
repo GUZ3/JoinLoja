@@ -8,6 +8,50 @@ const { origemPublica } = require('../src/config/url');
 const { validarOpcoes, modelosDoProduto } = require('../src/variacoes');
 const { validarVariantes } = require('../src/variantes');
 
+test('chaves locais sobrevivem ao reinício e são diferentes entre instalações', (t) => {
+  const segredoLocal = require('../src/config/segredo-local');
+  const criarPasta = () => fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'joinloja-chave-'));
+  const pastas = [criarPasta(), criarPasta()];
+  t.after(() => pastas.forEach(pasta => fs.rmSync(pasta, { recursive: true, force: true })));
+  const chave = segredoLocal(pastas[0]);
+  assert.match(chave, /^[a-f0-9]{96}$/);
+  assert.equal(segredoLocal(pastas[0]), chave);
+  assert.notEqual(segredoLocal(pastas[1]), chave);
+});
+
+test('tokens de pagamento antigos continuam legíveis após a troca da chave local', (t) => {
+  const env = require('../src/config/env');
+  const { cifrar, decifrar } = require('../src/crypto');
+  const original = { jwtSecret: env.jwtSecret, mpChaveLegada: env.mpChaveLegada };
+  const mpOriginal = process.env.MP_CRYPTO_KEY;
+  t.after(() => {
+    Object.assign(env, original);
+    if (mpOriginal === undefined) delete process.env.MP_CRYPTO_KEY;
+    else process.env.MP_CRYPTO_KEY = mpOriginal;
+  });
+  delete process.env.MP_CRYPTO_KEY;
+  env.jwtSecret = 'chave-legada-de-teste';
+  env.mpChaveLegada = null;
+  const antigo = cifrar('conta-antiga');
+  env.mpChaveLegada = env.jwtSecret;
+  env.jwtSecret = require('node:crypto').randomBytes(48).toString('hex');
+  assert.equal(decifrar(antigo), 'conta-antiga');
+  const novo = cifrar('conta-nova');
+  assert.equal(decifrar(novo), 'conta-nova');
+  env.mpChaveLegada = null;
+  assert.equal(decifrar(novo), 'conta-nova');
+  assert.throws(() => decifrar(antigo));
+});
+
+test('e-mails de conta aceitam endereço individual e recusam listas ou nomes de exibição', async () => {
+  const { emailValido } = require('../src/utils');
+  assert.ok(emailValido('maria+loja@example.com.br'));
+  for (const para of ['Maria <maria@example.com>', 'financeiro,maria@example.com', 'grupo:maria@example.com;', 'ana@example.com\r\nBcc: b@example.com']) {
+    assert.equal(emailValido(para), false);
+    await assert.rejects(require('../src/email').enviar({ para }), { code: 'EMAIL_ADDRESS' });
+  }
+});
+
 test('validação exige cada combinação uma vez, preço monetário e estoque não negativo', () => {
   const p={modelos:'Azul,Branco'};
   const lista=[{modelo:'Azul',preco:50,estoque:1,sku:'A'},{modelo:'Branco',preco:70,estoque:0,sku:'B'}];
@@ -102,7 +146,7 @@ test('carrinho mantém combinações separadas, respeita o estoque total e envia
   const memoria = () => { const dados=new Map();return {getItem:k=>dados.get(k)||null,setItem:(k,v)=>dados.set(k,v)}; };
   let enviado;
   const produto={id:1,name:'Camiseta',stock:2,price:50};
-  const contexto={localStorage:memoria(),sessionStorage:memoria(),URLSearchParams,location:{search:'?loja=teste'},Store:{data:{getProductById:()=>produto,getStore:()=>({frete_gratis_acima:99,frete_padrao:10})},actions:{showToast(){}},api:{post:async(caminho,body)=>{enviado=body;return {codigo:'JL-TESTE',total:100}}}}};
+  const contexto={crypto:require('node:crypto').webcrypto,localStorage:memoria(),sessionStorage:memoria(),URLSearchParams,location:{search:'?loja=teste'},Store:{data:{getProductById:()=>produto,getStore:()=>({frete_gratis_acima:99,frete_padrao:10})},actions:{showToast(){}},api:{post:async(caminho,body)=>{enviado=body;return {codigo:'JL-TESTE',total:100}}}}};
   contexto.window=contexto;vm.createContext(contexto);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../../frontend/assets/loja/js/state.js'),'utf8'),contexto);
   const state=contexto.Store.state;state.init('teste');
@@ -118,7 +162,7 @@ test('carrinho usa preço e foto da variação, separa estoque e exige revisão 
   const memoria=()=>{const m=new Map();return{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)}};
   const produto={id:1,name:'Camiseta',models:['Azul','Branco','Oculto'],hasVariants:true,stock:3,price:50,images:['/azul.png','/branco.png'],image:'/azul.png',variants:[{model:'Azul',price:50,stock:1,image:'/azul.png'},{model:'Branco',price:70,stock:2,image:'/branco.png'}]};
   let enviado=0;
-  const c={Intl,URLSearchParams,localStorage:memoria(),sessionStorage:memoria(),location:{search:'?loja=teste'},Store:{data:{getProductById:()=>produto,getStore:()=>({frete_gratis_acima:100,frete_padrao:10})},actions:{showToast(){}},api:{post:async()=>{enviado++;return{codigo:'JL-TESTE'}}}}};
+  const c={crypto:require('node:crypto').webcrypto,Intl,URLSearchParams,localStorage:memoria(),sessionStorage:memoria(),location:{search:'?loja=teste'},Store:{data:{getProductById:()=>produto,getStore:()=>({frete_gratis_acima:100,frete_padrao:10})},actions:{showToast(){}},api:{post:async()=>{enviado++;return{codigo:'JL-TESTE'}}}}};
   c.window=c;vm.createContext(c);
   for(const arq of ['utils.js','state.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../../frontend/assets/loja/js',arq),'utf8'),c);
   const s=c.Store.state;s.init('teste');

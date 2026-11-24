@@ -38,10 +38,11 @@
   async function after(){
     const box = document.getElementById('orders-box');
     if(!box) return;
+    const sessao = Store.state.getSession();
     try{
       const pedidos = await Store.api.get('/meus-pedidos');
       const alvo = document.getElementById('orders-box');
-      if(!alvo) return; // usuário já saiu da página
+      if(alvo !== box || Store.state.getSession() !== sessao) return;
       alvo.className = '';
       alvo.innerHTML = pedidos.length ? pedidos.map(p=>{
         const [rotulo, classe] = STATUS[p.status] || [p.status,'badge-muted'];
@@ -53,6 +54,7 @@
         </div>`;
       }).join('') : emptyState('fa-receipt','Nenhum pedido ainda','Quando você comprar, seus pedidos aparecem aqui.');
     }catch(err){
+      if (document.getElementById('orders-box') !== box || Store.state.getSession() !== sessao) return;
       box.textContent = err.message;
       // sessão vencida: sai e manda para o login (que devolve para cá depois)
       if(/Entre na sua conta/.test(err.message)){ Store.state.logout(); }

@@ -1,4 +1,5 @@
 const env = require('./config/env');
+const { emailValido } = require('./utils');
 let transporte;
 let ultimaVerificacao = 0;
 let verificando;
@@ -32,13 +33,14 @@ function obterTransporte() {
   return transporte;
 }
 
-async function enviar({ para, assunto, texto }) {
+async function enviar({ para, assunto, texto, html }) {
+  if (!emailValido(para)) throw Object.assign(new Error('Destinatário inválido.'), { code: 'EMAIL_ADDRESS' });
   if (!env.smtp.host) {
     if (env.isProd) throw new Error('Envio de e-mail não configurado.');
     console.log(`[EMAIL LOCAL — não enviado] Para: ${para}\n${assunto}\n${texto}`);
     return;
   }
-  const info = await obterTransporte().sendMail({ from: env.smtp.from, to: para, subject: assunto, text: texto });
+  const info = await obterTransporte().sendMail({ from: env.smtp.from, to: { address: para.trim(), name: '' }, subject: assunto, text: texto, html });
   if (!info.accepted || !info.accepted.length) throw Object.assign(new Error('O servidor SMTP não aceitou o destinatário.'), { code: 'EMAIL_REJECTED' });
   console.info('[email] Mensagem aceita pelo servidor SMTP.');
 }

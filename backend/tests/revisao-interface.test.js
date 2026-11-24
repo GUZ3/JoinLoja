@@ -6,13 +6,15 @@ const vm = require('node:vm');
 const fonte = arquivo => fs.readFileSync(path.join(__dirname, '../../frontend/assets', arquivo), 'utf8');
 const memoria = () => {
   const dados = new Map();
-  return { getItem: k => dados.get(k) || null, setItem: (k, v) => dados.set(k, v) };
+  return { getItem: k => dados.get(k) || null, setItem: (k, v) => dados.set(k, v),
+    removeItem:k=>dados.delete(k), key:i=>Array.from(dados.keys())[i], get length(){return dados.size;} };
 };
 
 function carrinho() {
   const produto = { id: 1, name: 'Teste', models: ['Único'], stock: 10, price: 20 };
   const loja = { frete_gratis_acima: 100, frete_padrao: 10 };
   const c = { Intl, URLSearchParams, location: { search: '' }, localStorage: memoria(), sessionStorage: memoria(), Store: { data: { getProductById: () => produto, getStore: () => loja }, api: { post: async () => ({ codigo: 'JL-TESTE', total: 30 }) }, actions: { showToast() {} } } };
+  c.crypto = require('node:crypto').webcrypto;
   c.window = c; vm.createContext(c);
   for (const arq of ['utils.js', 'state.js']) vm.runInContext(fonte('loja/js/' + arq), c);
   c.Store.state.init('teste');
@@ -26,6 +28,27 @@ test('a tela de senha aplica o mesmo limite UTF-8 do bcrypt', () => {
   assert.equal(c.JL.senha.valida('A1!' + '😀'.repeat(18)), false);
   assert.match(c.JL.senha.erro('A1!' + '😀'.repeat(18)), /72 bytes/);
   assert.equal(c.JL.senha.valida('A1!' + '😀'.repeat(17)), true);
+});
+
+test('digitar o CEP permite entrada manual e só o botão consulta o provedor', async () => {
+  const eventos = {}, urls = [];
+  class Campo {}
+  const c = {HTMLInputElement:Campo, AbortController, setTimeout, clearTimeout,
+    document:{addEventListener:(tipo, fn) => { eventos[tipo] = fn; }},
+    fetch:async url => { urls.push(url); return {ok:true, status:200, json:async () => ({erro:true})}; }};
+  c.window = c;
+  vm.runInNewContext(fonte('comum/comum.js'), c);
+  const status = {};
+  const input = Object.assign(new Campo(), {value:'89200000', dataset:{mascara:'cep'},
+    hasAttribute:nome => nome === 'data-cep', parentElement:{querySelector:() => status}});
+  eventos.input({target:input});
+  assert.equal(input.value, '89200-000');
+  assert.deepEqual(urls, []);
+  const botao = {parentElement:{querySelector:() => input}};
+  eventos.click({target:{closest:() => botao}});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(urls, ['https://viacep.com.br/ws/89200000/json/']);
+  assert.match(status.textContent, /preencha o endereço à mão/);
 });
 
 test('favoritos e sessão inválidos no navegador não derrubam a vitrine', () => {
@@ -49,14 +72,34 @@ test('pedidos recentes ficam separados pela loja mesmo sem slug no endereço', a
 test('checkout bloqueia envio simultâneo e libera nova tentativa após falha', async () => {
   const { c, s } = carrinho();
   let chamadas = 0, rejeitar;
-  c.Store.api.post = () => { chamadas++; return new Promise((resolve, reject) => { rejeitar = reject; }); };
+  let original;
+  c.Store.api.post = (_, corpo) => { original = corpo; chamadas++; return new Promise((resolve, reject) => { rejeitar = reject; }); };
   const primeiro = s.placeOrder({}, 'pix');
   await assert.rejects(s.placeOrder({}, 'pix'), /já está sendo enviado/);
   assert.equal(chamadas, 1);
   rejeitar(new Error('Sem rede'));
   await assert.rejects(primeiro, /Sem rede/);
-  c.Store.api.post = async () => { chamadas++; return { codigo: 'JL-TESTE' }; };
+  s.init('teste');
+  c.Store.data.getProductById().stock = 0;
+  assert.ok(s.checkoutPendente());
+  c.Store.api.post = async (_, corpo) => { assert.equal(JSON.stringify(corpo),JSON.stringify(original)); chamadas++; return { codigo: 'JL-TESTE' }; };
   await s.placeOrder({}, 'pix'); assert.equal(chamadas, 2);
+  assert.equal(s.checkoutPendente(),false);
+});
+
+test('trocar de conta limpa confirmações e tentativas das lojas da aba', async () => {
+  const {c,s} = carrinho();
+  s.setSession({nome:'Primeira',email:'a@example.com'},'token-a');
+  await s.placeOrder({email:'a@example.com'},'pix');
+  s.init('outra');
+  c.Store.api.post = async () => {throw Error('Sem rede');};
+  await assert.rejects(s.placeOrder({email:'a@example.com'},'pix'));
+  s.logout();
+  s.setSession({nome:'Segunda',email:'b@example.com'},'token-b');
+  assert.equal(s.checkoutPendente(),false);
+  s.init('teste');
+  assert.equal(s.getLastOrder(),null);
+  assert.equal(c.sessionStorage.length,0);
 });
 
 test('alteração de frete exige conferir o novo total antes de enviar', async () => {

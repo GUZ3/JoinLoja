@@ -16,3 +16,94 @@ body{font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:an
 @media(max-width:600px){.jl-admin .form-input,.jl-store .form-input,.jl-auth .form-input{font-size:16px}.jl-admin .btn,.jl-store .btn{min-height:44px}.jl-store .cart-qty-btn{min-height:32px;min-width:30px}.jl-admin .action-btn{min-width:38px;height:38px}.jl-store .product-detail{padding:10px 16px 35px;gap:25px}.jl-store .detail-name{font-size:26px}.jl-store .detail-price-new{font-size:28px}}
 @media(max-width:360px){.jl-admin #topbar-nome{max-width:92px}.jl-store .topbar-logo img{max-width:110px}.jl-store .topbar-actions{gap:8px}.jl-store .topbar-logo-fallback{font-size:12px}.jl-store .product-price{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Formulários de recuperação e confirmação da conta. */
+.jl-conta .jl-auth-sub { margin-bottom: 22px; }
+.jl-conta .jl-auth-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.jl-conta .jl-conta-secundario {
+  display: flex; width: 100%; align-items: center; justify-content: center;
+  min-height: 44px; margin-top: 10px; border: 1px solid #c6d5d0; border-radius: 10px;
+  background: #fff; color: #23493d; font: inherit; font-size: 14px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.jl-conta .jl-conta-secundario:hover { background: #edf5ef; }
+.jl-conta p.jl-conta-nota { margin: 0 0 16px; padding: 11px 14px; border-left: 3px solid #43816b; background: #eaf3ee; color: #244a3d; line-height: 1.55; }
+.jl-conta .jl-conta-nota:empty { display: none; }
+.jl-conta .jl-conta-codigo { padding: 15px; border: 1px solid #d4e2dc; border-radius: 12px; background: #edf4f0; }
+.jl-conta #codigo-conta {
+  font-family: ui-monospace, monospace; font-size: 21px; font-variant-numeric: tabular-nums;
+  letter-spacing: .26em; width: 100%; box-sizing: border-box;
+}
+.jl-conta #codigo-conta::placeholder { color: #73817b; }
+.jl-conta-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 9px; }
+.jl-conta-linha small { color: #4c6157; font-size: 12px; }
+.jl-conta-linha button { border: 0; background: transparent; color: #165e48; padding: 6px 0; min-height: 40px; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.jl-conta-linha button:disabled { cursor: default; color: #56665f; }
+.jl-conta .jl-regras li { color: #4d6061; font-size: 12px; line-height: 1.4; }
+.jl-conta .jl-regras li.ok { color: #116442; }
+.jl-conta .jl-auth-voltar { display: block; padding: 10px 4px; margin-top: 8px; text-decoration: underline; }
+.jl-conta .jl-auth-titulo:focus { outline: none; }
+
+.jl-admin #seletor-loja {
+  min-width: 0;
+  max-width: min(35vw, 25rem);
+  text-overflow: ellipsis;
+}
+@media (max-width: 900px) {
+  .jl-admin .topbar:has(#seletor-loja:not([hidden])) #topbar-nome { display: none; }
+  .jl-admin .topbar-user:has(#seletor-loja:not([hidden])) {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .jl-admin #seletor-loja:not([hidden]) {
+    flex: 1;
+    max-width: 18rem;
+    height: 44px;
+    font-size: 16px;
+  }
+  .jl-admin .topbar-user button { flex-shrink: 0; }
+}
+
+@media (max-width: 700px) {
+  .entry-header .entry-login,
+  .entry-header .jl-theme-button { min-width: 44px; min-height: 44px; justify-content: center; }
+  .entry-header .entry-login { white-space: nowrap; font-size: 12px; }
+}
+
+@media (max-width: 420px) {
+  .entry-header { gap: 8px; }
+  .entry-header nav { gap: 5px; flex-shrink: 0; }
+  .entry-header .entry-brand { min-width: 0; }
+  .entry-header .entry-brand img { max-width: 100%; }
+  .entry-header .entry-login { padding-inline: 9px; }
+  .entry-header .entry-login > span { display: none; }
+}
+
+@media (max-width: 900px) {
+  .jl-store .hamburger,
+  .jl-store .topbar-btn,
+  .jl-store .topbar-actions .jl-theme-button,
+  .jl-admin .menu-btn,
+  .jl-admin .topbar-user button {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+  .jl-store .topbar-logo { min-height: 44px; }
+  .jl-store .topbar-logo img { max-width: 100%; }
+  .jl-store .cart-badge { top: 0; right: 0; }
+}
+
+@media (max-width: 600px) {
+  .jl-store .topbar { gap: 4px; padding-inline: 8px; }
+  .jl-store .topbar-actions { gap: 1px; }
+  .jl-store .cat-quicklinks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jl-store .cat-quick { min-width: 0; padding-inline: 6px; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 359px) {
+  .jl-store .cat-quicklinks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

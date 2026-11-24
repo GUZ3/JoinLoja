@@ -22,7 +22,7 @@
 
   // Só aceitamos "voltar para" telas internas da própria vitrine (#/rota/param?x=y) — nunca outro site.
   const HASH_SEGURO = /^#\/[a-z-]+(\/[A-Za-z0-9_-]+)?(\?[A-Za-z0-9_=&%.+-]*)?$/;
-  const ehLogin = (h) => /^#\/(login|registro|recuperar-senha)\b/.test(h);
+  const ehLogin = (h) => /^#\/(login|registro|recuperar-senha|confirmar-cadastro|validar-conta)\b/.test(h);
 
   function guardarVolta(hash){
     try{ if(HASH_SEGURO.test(hash) && !ehLogin(hash)) sessionStorage.setItem('jl:return', hash); }catch(e){ /* sem sessionStorage */ }
@@ -51,6 +51,7 @@
   }
 
   const TITULOS = {carrinho:'Carrinho', checkout:'Finalizar compra', login:'Entrar', registro:'Criar conta', 'recuperar-senha':'Recuperar senha', conta:'Minha conta',
+    'confirmar-cadastro':'Confirmar cadastro', 'validar-conta':'Segurança da conta',
     favoritos:'Favoritos', sobre:'Sobre nós', politicas:'Entrega e trocas', 'pedido-confirmado':'Pedido confirmado'};
 
   // Título da aba do navegador: "Página · Nome da loja"

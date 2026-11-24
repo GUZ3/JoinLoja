@@ -65,7 +65,7 @@ router.patch('/lojas/:id/lojista',asyncHandler(async(req,res)=>{
     const revogar=email!==u.email.toLowerCase()||Number(req.body.emailConfirmado)!==u.email_confirmado;
     await c.query('UPDATE lojistas SET nome=?,email=?,email_confirmado=?,versao_sessao=versao_sessao+? WHERE id=?',[nome,email,req.body.emailConfirmado?1:0,revogar?1:0,u.id]);
     if(revogar)await limparSolicitacoes(c,u.id);
-    await registrar(c,req.admin.id,id,'Alterou dados do lojista',`Lojista #${u.id}; e-mail: ${u.email} → ${email}; confirmado: ${req.body.emailConfirmado?'sim':'não'}`);
+    await registrar(c,req.admin.id,id,'Alterou dados do lojista',`Lojista #${u.id}. E-mail ${email === u.email ? 'mantido' : 'alterado'}. Confirmação: ${req.body.emailConfirmado?'sim':'não'}.`);
   });res.json({ok:true});
 }));
 router.post('/lojas/:id/lojista/senha',require('../middlewares/limites').auth,asyncHandler(async(req,res)=>{
@@ -98,9 +98,9 @@ router.delete('/lojas/:id',require('../middlewares/limites').auth,asyncHandler(a
       const [urls]=await c.query(`SELECT imagem_url url FROM produtos WHERE loja_id=? UNION SELECT i.url FROM produto_imagens i JOIN produtos p ON p.id=i.produto_id WHERE p.loja_id=? UNION SELECT imagem_url url FROM categorias WHERE loja_id=? UNION SELECT imagem_url url FROM banners WHERE loja_id=?`,[alvo.id,alvo.id,alvo.id,alvo.id]);
       for(const url of [alvo.logo_url,alvo.favicon_url,...urls.map(x=>x.url)])if(url)imagens.push({url,id:alvo.id});
       await c.query('UPDATE auditoria_plataforma SET loja_referencia=? WHERE loja_id=? AND loja_referencia IS NULL',[(alvo.nome+' /'+alvo.slug).slice(0,255),alvo.id]);
-      await registrar(c,req.admin.id,alvo.id,excluirLojista?'Excluiu loja e titular':'Excluiu loja',`Loja #${alvo.id} /${alvo.slug}; titular #${u.id} ${u.email}. Exclusão permanente solicitada no painel.`);
+      await registrar(c,req.admin.id,alvo.id,excluirLojista?'Excluiu loja e titular':'Excluiu loja',`Loja #${alvo.id}. Titular #${u.id}. Exclusão permanente solicitada no painel.`);
     }
-    if(excluirLojista){await limparSolicitacoes(c,u.id);await c.query('DELETE FROM lojistas WHERE id=?',[u.id]);await registrar(c,req.admin.id,null,'Excluiu conta do lojista',`Lojista #${u.id}: ${u.nome} (${u.email}); ${alvos.length} loja(s).`);}
+    if(excluirLojista){await limparSolicitacoes(c,u.id);await c.query('DELETE FROM lojistas WHERE id=?',[u.id]);await registrar(c,req.admin.id,null,'Excluiu conta do lojista',`Lojista #${u.id}. Lojas excluídas: ${alvos.length}.`);}
     else await c.query('DELETE FROM lojas WHERE id=?',[id]);
     return imagens;
   });

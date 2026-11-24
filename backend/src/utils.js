@@ -24,8 +24,11 @@ function slugify(texto = '') {
 }
 
 const emailValido = (e) => {
-  const valor = String(e || '').trim();
-  return valor.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor);
+  if (typeof e !== 'string') return false;
+  const valor = e.trim();
+  // Um único endereço, sem nomes de exibição, grupos ou separadores de destinatários.
+  if (valor.length > 160 || /[\s,;:<>()\[\]"\\\x00-\x1f\x7f]/.test(valor)) return false;
+  return /^[^@]+@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:\p{L}{2,}|xn--[a-z0-9-]+)$/iu.test(valor);
 };
 
 function valorMonetario(valor, mensagem, { min = 0, max = 99999999.99 } = {}) {

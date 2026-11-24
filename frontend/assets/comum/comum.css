@@ -6,7 +6,7 @@
 /* ---------- Tela de login / cadastro (mesmo visual em todo o sistema) ---------- */
 .jl-auth{display:flex;min-height:calc(100vh - var(--topbar-h, 0px));background:#fff;color:#173746;color-scheme:light;
   --jl-txt:#173746;--jl-muted:#6B7280;--jl-borda:#E5E7EB;}
-.jl-auth--cheia{min-height:100vh;min-height:100dvh;}
+.jl-auth--cheia,.jl-cliente .jl-auth{min-height:100vh;min-height:100dvh;}
 .jl-auth-visual{flex:1;background:linear-gradient(135deg,#102A36 0%,#153343 50%,#102A36 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px;}
 .jl-auth-circulos{position:relative;width:min(400px,100%);height:420px;}
 .jl-auth-no{position:absolute;width:60px;height:60px;border-radius:50%;background:rgba(10,127,214,.2);background:color-mix(in srgb,var(--primary,#0A7FD6) 22%,transparent);border:1.5px solid rgba(10,127,214,.45);border-color:color-mix(in srgb,var(--primary,#0A7FD6) 50%,transparent);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);font-size:18px;animation:jl-flutuar 3s ease-in-out infinite;}

@@ -4,7 +4,6 @@ Caminho escolhido para publicar o **projeto acadêmico/portfólio**, sem precisa
 Conta informada: `joinloja`. Banco desejado: `joinlojabd`. Usuário desejado: `zella`.
 Confirme no painel o nome completo de cada um: a hospedagem pode acrescentar o prefixo da conta.
 O endereço esperado, se esse for o identificador da conta, é `https://joinloja.alwaysdata.net`.
-Este guia e o pacote local não significam que o site já esteja publicado.
 
 ## O plano escolhido
 
@@ -44,8 +43,6 @@ o próprio banco fora do painel. [Banco no alwaysdata](https://help.alwaysdata.c
 
 ## 2. Enviar o código
 
-O pacote `dist/joinloja-alwaysdata.zip` contém o código, os arquivos públicos e os exemplos de
-configuração. Não contém senhas, `.env` local, dados do banco, fotos cadastradas, backups ou dependências.
 Para conservar as lojas já cadastradas, veja a seção de migração antes de iniciar o site.
 
 Em **Remote access → SSH/SFTP**, confira o servidor, o usuário e a impressão digital da chave SSH.
@@ -53,11 +50,14 @@ Nos exemplos abaixo, o usuário SSH é `joinloja`; ele é diferente do usuário 
 Se o painel mostrar outro usuário, substitua-o nos comandos.
 [Acesso SSH oficial](https://help.alwaysdata.com/en/docs/web-hosting/remote-access/ssh/).
 
-No PowerShell do computador, envie o pacote:
+No PowerShell do computador, envie o código e o exemplo de configuração:
 
 ```powershell
 cd C:\Users\Windows\Documents\JoinLoja
-scp .\dist\joinloja-alwaysdata.zip joinloja@ssh-joinloja.alwaysdata.net:joinloja-alwaysdata.zip
+ssh joinloja@ssh-joinloja.alwaysdata.net "mkdir -p joinloja/backend joinloja/deploy joinloja-uploads"
+scp -r frontend joinloja@ssh-joinloja.alwaysdata.net:joinloja/
+scp -r backend/src backend/package.json backend/package-lock.json joinloja@ssh-joinloja.alwaysdata.net:joinloja/backend/
+scp deploy/alwaysdata.env.example joinloja@ssh-joinloja.alwaysdata.net:joinloja/deploy/
 ssh joinloja@ssh-joinloja.alwaysdata.net
 ```
 
@@ -67,8 +67,6 @@ Digite a senha SSH diretamente no terminal quando solicitada; ela não aparece e
 Os próximos comandos são executados **no servidor Linux**, depois do `ssh`:
 
 ```sh
-mkdir -p /home/joinloja/joinloja /home/joinloja/joinloja-uploads
-unzip -o /home/joinloja/joinloja-alwaysdata.zip -d /home/joinloja/joinloja
 cd /home/joinloja/joinloja/backend
 node --version
 npm ci --omit=dev --no-audit --no-fund
@@ -96,6 +94,8 @@ Preencha os valores abaixo usando o [modelo](deploy/alwaysdata.env.example):
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Valores reais do painel |
 | `DB_AUTO_CREATE` | `false` |
 | `PUBLIC_URL` | `https://joinloja.alwaysdata.net` |
+| `PRIVACIDADE_CONTROLADOR`, `PRIVACIDADE_EMAIL` | Nome público do responsável pela plataforma e e-mail monitorado que recebe solicitações dos titulares |
+| `PRIVACIDADE_ENCARREGADO` | Nome público do encarregado, se designado |
 | `UPLOAD_DIR` | `/home/joinloja/joinloja-uploads` |
 | `TRUST_PROXY` | `1` |
 | `JWT_SECRET` | Segredo aleatório gerado abaixo |
@@ -181,8 +181,9 @@ O ZIP de código sozinho inicia uma instalação sem os dados locais.
 4. Revise contas de demonstração e remova credenciais reais de pagamento do ambiente de portfólio.
    Importar o banco também importa as contas e os hashes de senha existentes.
 5. Se houver tokens Mercado Pago a preservar em outro ambiente autorizado, mantenha em
-   `MP_CRYPTO_KEY` a chave usada no ambiente original. Sem uma chave explícita antes, ela era
-   o `JWT_SECRET` antigo. Mudar a chave impede a leitura dos tokens já criptografados.
+   `MP_CRYPTO_KEY` a chave usada no ambiente original. Ela pode ser a chave explícita do Mercado Pago,
+   o segredo JWT usado ao conectar a loja ou, em desenvolvimento, o conteúdo de `backend/.env.chave-local`.
+   Se houver lojas com chaves de origens diferentes, reconecte as credenciais dessas lojas no painel.
 
 Nunca envie a pasta de dados brutos do XAMPP, arquivos `.ibd`/`.frm` ou os backups do projeto para
 uma pasta pública. O SQL exportado contém dados privados: mantenha-o fora de `frontend` e `uploads`.
@@ -190,8 +191,7 @@ Não rode `setup` nem `reset` para migrar: essas rotinas não são uma atualiza�
 
 ## Atualizações e cópias de segurança
 
-Atualize o ZIP com o código e extraia novamente na pasta `joinloja`; o pacote não deve conter
-`backend/.env` nem a pasta externa de fotos. Execute `npm ci --omit=dev` quando as dependências
+Reenvie os arquivos da seção 2. Execute `npm ci --omit=dev` quando as dependências
 mudarem e reinicie o site no painel. As migrações de tabelas são automáticas.
 
 Guarde cópias do SQL e da pasta `joinloja-uploads` fora da hospedagem antes de atualizações.

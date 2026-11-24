@@ -13,13 +13,14 @@
 
     let res;
     try{
-      res = await fetch(`/api/lojas/${encodeURIComponent(slug)}${path}`, {method, headers, body: body ? JSON.stringify(body) : undefined});
+      const base = path.startsWith('/clientes/') ? '/api' : `/api/lojas/${encodeURIComponent(slug)}`;
+      res = await fetch(base + path, {method, headers, body: body ? JSON.stringify(body) : undefined});
     }catch(e){
       throw new Error('Sem conexão com o servidor. Tente novamente.');
     }
     const data = await res.json().catch(()=>({}));
     if(!res.ok) {
-      if (res.status === 401 && Store.state.getSession()) Store.state.logout();
+      if (res.status === 401 && token && token === getToken()) Store.state.logout();
       throw Object.assign(new Error(data.error || 'Algo deu errado. Tente novamente.'),{status:res.status});
     }
     return data;

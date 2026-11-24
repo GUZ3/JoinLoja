@@ -16,9 +16,12 @@
   const opcoes = () => Store.data.getStore().pagamento_online ? PAGAMENTOS.map(p=>({...p, desc:DESC_ONLINE[p.id]})) : PAGAMENTOS;
 
   // Carrinho vazio (ou alguém abriu #/checkout direto pelo endereço): volta para o carrinho
-  const guard = () => !Store.state.getCartItems().length ? {to:'#/carrinho', msg:'Seu carrinho está vazio.'} : Store.state.cartIssues().length ? {to:'#/carrinho',msg:Store.state.cartIssues()[0]} : null;
+  const guard = () => Store.state.checkoutPendente() ? null : !Store.state.getCartItems().length ? {to:'#/carrinho', msg:'Seu carrinho está vazio.'} : Store.state.cartIssues().length ? {to:'#/carrinho',msg:Store.state.cartIssues()[0]} : null;
 
   function render(){
+    if (Store.state.checkoutPendente()) return `<div class="checkout-card"><h2>Confira seu pedido</h2>
+      <p>A última tentativa ficou sem confirmação. Ao continuar, usaremos os mesmos itens, endereço e pagamento.</p>
+      <button class="btn btn-dark" type="button" id="btn-finalizar" onclick="Store.pages_.checkout.submitFromButton()">Retomar pedido</button></div>`;
     const items = Store.state.getCartItems();
     const subtotal = Store.state.getCartSubtotal();
     const shipping = Store.state.getShipping(subtotal);
@@ -35,7 +38,7 @@
             <div class="form-group"><label class="form-label">Nome completo *</label><input class="form-input" name="nome" required value="${session?escapeHtml(session.nome):''}"></div>
             <div class="form-row">
               <div class="form-group"><label class="form-label">E-mail *</label><input class="form-input" type="email" name="email" required autocomplete="email" value="${session?escapeHtml(session.email):''}"></div>
-              <div class="form-group"><label class="form-label">Telefone / WhatsApp *</label><input class="form-input" type="tel" name="telefone" required autocomplete="tel" inputmode="tel" data-mascara="telefone" minlength="14" placeholder="(47) 90000-0000"></div>
+              <div class="form-group"><label class="form-label">Telefone / WhatsApp (opcional)</label><input class="form-input" type="tel" name="telefone" autocomplete="tel" inputmode="tel" data-mascara="telefone" minlength="14" placeholder="(47) 90000-0000"></div>
             </div>
           </div>
           <div class="checkout-card">
@@ -60,7 +63,7 @@
             </div>
           </div>
         </form>
-        ${session ? '' : `<p class="privacy-note">Dica: <a href="javascript:void(0)" onclick="Store.router.goLogin()" style="color:var(--primary);">entre na sua conta</a> para acompanhar o pedido depois.</p>`}
+        ${session ? '' : `<p class="privacy-note">Dica: <a href="#/login" onclick="event.preventDefault();Store.router.goLogin()" style="color:var(--primary);">entre na sua conta</a> para acompanhar o pedido depois.</p>`}
       </div>
       <div>
         <div class="order-card">
@@ -80,7 +83,7 @@
             </div>`).join('')}
           </div>
 
-          <div class="privacy-note">Seus dados serão usados só para processar o pedido, conforme nossa <a href="#/politicas" style="color:var(--primary);">política de entrega e trocas</a>.</div>
+          <div class="privacy-note">A loja usa seus dados para atender ao pedido, cobrar e entregar. <a href="privacidade.html?loja=${encodeURIComponent(store.slug)}" target="_blank" rel="noopener">Ver aviso de privacidade e direitos</a></div>
           <button class="btn btn-dark btn-block" type="button" id="btn-finalizar" onclick="Store.pages_.checkout.submitFromButton()">Finalizar pedido</button>
           <p class="privacy-note">O estoque fica reservado por até ${Number(store.reserva_horas) || 72} horas enquanto aguardamos o pagamento. Depois, o pedido pode ser cancelado.</p>
         </div>
@@ -100,11 +103,11 @@
 
   async function processOrder(form){
     if (enviando) return;
-    if(!form.checkValidity()){ form.reportValidity(); return; }
+    if(form && !form.checkValidity()){ form.reportValidity(); return; }
     const btn = document.getElementById('btn-finalizar');
-    const d = Object.fromEntries(new FormData(form).entries());
+    const d = form ? Object.fromEntries(new FormData(form).entries()) : {};
     // O servidor guarda o endereço numa linha só: "Rua X, 123 - Apto 2 - Bairro"
-    const endereco = [`${d.rua.trim()}, ${d.numero.trim()}`, d.complemento.trim(), d.bairro.trim()].filter(Boolean).join(' - ');
+    const endereco = form && [`${d.rua.trim()}, ${d.numero.trim()}`, d.complemento.trim(), d.bairro.trim()].filter(Boolean).join(' - ');
     const entrega = {nome:d.nome, email:d.email, telefone:d.telefone, cep:d.cep, cidade:d.cidade, estado:d.estado, endereco};
     enviando = true;
     if(btn){ btn.disabled = true; btn.textContent = 'Enviando pedido...'; }
@@ -119,11 +122,12 @@
       history.replaceState(null, '', '#/pedido-confirmado'); // "voltar" não cai num checkout vazio
       Store.state.refresh();
     }catch(err){
+      Store.router.render({scroll:false});
       const atualizado=document.getElementById('checkout-form');
       if(atualizado) for(const [nome,valor] of Object.entries(d)) {const campo=atualizado.elements.namedItem(nome);if(campo)campo.value=valor;}
       Store.actions.showToast(err.message, 'error');
       const b = document.getElementById('btn-finalizar');
-      if(b){ b.disabled = false; b.textContent = 'Finalizar pedido'; }
+      if(b) b.disabled = false;
     } finally { enviando = false; }
   }
 
@@ -131,7 +135,7 @@
   // O botão fica fora do <form> (junto do resumo), então chamamos direto no clique.
   function submitFromButton(){
     const form = document.getElementById('checkout-form');
-    if(form) processOrder(form);
+    if(form || Store.state.checkoutPendente()) processOrder(form);
   }
 
   Store.router.register('checkout', {render, guard});

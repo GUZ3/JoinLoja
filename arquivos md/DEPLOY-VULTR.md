@@ -4,8 +4,7 @@
 
 O projeto já tem Dockerfile, docker-compose.yml e Caddyfile. O Compose executa Node.js,
 MySQL e HTTPS no mesmo servidor, com volumes persistentes para banco e fotos.
-O pacote `dist/joinloja-vultr.zip` é apenas código e configuração de exemplo: não contém
-o banco local, fotos cadastradas, senhas ou dependências. A publicação ainda depende da conta,
+A publicação depende da conta,
 do servidor e do endereço público. Este guia pressupõe um servidor novo, sem outros sites.
 
 ## O que contratar e informar
@@ -74,28 +73,29 @@ No provedor do domínio, crie um registro **A** para o IPv4 do servidor. Exemplo
 Se existir um registro AAAA, ele também precisa apontar para o IPv6 correto, ou deve ser removido
 se não for utilizado. Aguarde a resolução DNS antes de iniciar o Caddy.
 
-## 3. Enviar o pacote
+## 3. Enviar o código
 
 Em outro PowerShell no computador:
 
 ```powershell
 cd C:\Users\Windows\Documents\JoinLoja
-scp .\dist\joinloja-vultr.zip root@IP_DO_SERVIDOR:/opt/joinloja/
+ssh root@IP_DO_SERVIDOR "mkdir -p /opt/joinloja/backend"
+scp -r frontend root@IP_DO_SERVIDOR:/opt/joinloja/
+scp -r backend/src backend/package.json backend/package-lock.json root@IP_DO_SERVIDOR:/opt/joinloja/backend/
+scp Dockerfile docker-compose.yml Caddyfile .dockerignore .env.example root@IP_DO_SERVIDOR:/opt/joinloja/
 ```
 
 No servidor:
 
 ```sh
-apt-get update
-apt-get install -y unzip
 cd /opt/joinloja
-unzip -o joinloja-vultr.zip
 test -f .env || cp .env.example .env
 chmod 600 .env
 nano .env
 ```
 
 Preencha `DOMINIO` com o nome sem `https://`, e `PUBLIC_URL` com a origem completa HTTPS.
+Preencha também `PRIVACIDADE_CONTROLADOR` e `PRIVACIDADE_EMAIL` com o nome público do responsável pela plataforma e o e-mail monitorado para pedidos dos titulares. Se houver encarregado designado, informe seu nome em `PRIVACIDADE_ENCARREGADO`.
 Defina senhas fortes diferentes em `DB_PASSWORD` e `DB_ROOT_PASSWORD`. Gere o `JWT_SECRET` com:
 
 ```sh

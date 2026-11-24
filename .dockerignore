@@ -9,6 +9,7 @@ backend/uploads
 **/.env.*
 !**/.env.example
 backups
+.joinloja-local
 documentacao
 .documentacao-build
 .xampp-backup-path

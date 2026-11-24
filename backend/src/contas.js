@@ -4,10 +4,10 @@ const pool = require('./db');
 const email = require('./email');
 const { httpError, emailValido, validarSenha, asyncHandler } = require('./utils');
 
-const tabela = (tipo) => tipo === 'lojista' ? 'lojistas' : 'clientes';
+const tabela = (tipo) => tipo === 'lojista' ? 'lojistas' : tipo === 'joinloja' ? 'contas_clientes' : 'clientes';
 const digest = (token) => crypto.createHash('sha256').update(token).digest('hex');
 const codigos = require('./codigos-conta');
-const mensagem = 'Se existir uma conta com esse e-mail, você receberá um código de 8 números. Confira também o spam e aguarde um minuto antes de pedir outro. Use o e-mail do seu cadastro na JoinLoja.';
+const mensagem = 'Solicitação recebida. Confira se usou o e-mail do seu cadastro e procure o código de 8 números também no spam. Se ele não chegar, aguarde um minuto e solicite outro.';
 
 function respostaCadastro(rotulo, modo) {
   const orientacao = modo === 'local'
@@ -63,10 +63,9 @@ function rotasConta(router, tipo) {
       const args = tipo === 'cliente' ? [endereco, req.loja.id] : [endereco];
       const [[u]] = await pool.query(`SELECT * FROM ${tabela(tipo)} WHERE email = ?${filtro}`, args);
       if (u && (tipo!=='lojista'||u.ativo) && (finalidade !== 'confirmar' || !u.email_confirmado)) {
-        try { await enviarCodigo(tipo, u, finalidade); }
+        try { await codigos.enviar(tipo, u, finalidade, {aguardarEntrega:false}); }
         catch (e) {
           console.error('[email] Falha de envio. Código:', e.code || 'EMAIL_SEND');
-          throw httpError(503, 'Não foi possível enviar o código agora. Tente novamente em alguns minutos.');
         }
       }
       res.json({ ok: true, modoEnvio: modo, message: modo === 'local'

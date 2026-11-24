@@ -20,7 +20,8 @@ const COLUNAS_NOVAS = [
   ['lojistas', 'versao_sessao', 'INT NOT NULL DEFAULT 1'],
   ['lojistas', 'email_confirmado', 'TINYINT(1) NOT NULL DEFAULT 1'],
   ['clientes', 'versao_sessao', 'INT NOT NULL DEFAULT 1'],
-  ['clientes', 'email_confirmado', 'TINYINT(1) NOT NULL DEFAULT 1'],
+  ['clientes', 'email_confirmado', 'TINYINT(1) NOT NULL DEFAULT 0'],
+  ['pedidos', 'rever_reserva_em', 'DATETIME NULL'],
   ['pedidos', 'expira_em', 'DATETIME NULL'],
   ['pedidos', 'alerta_pagamento', 'VARCHAR(255) NULL'],
   ['lojas', 'sobre', 'TEXT NULL'],
@@ -69,6 +70,18 @@ async function migrar({ silencioso = false } = {}) {
         log(`🔧 Banco atualizado: ${tabela}.${coluna}`);
       }
     }
+    const [[colunaEmail]] = await conn.query("SELECT COLLATION_NAME AS ordenacao FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? AND TABLE_NAME='clientes' AND COLUMN_NAME='email'",[db.database]);
+    if (colunaEmail.ordenacao !== 'utf8mb4_bin') await conn.query('ALTER TABLE clientes MODIFY email VARCHAR(160) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL');
+    // Uma senha copiada de um perfil local não comprova a posse do e-mail.
+    // O hash idêntico identifica também as contas importadas pela migração anterior.
+    await conn.query(`UPDATE contas_clientes c JOIN clientes p
+      ON c.email=LOWER(TRIM(p.email)) COLLATE utf8mb4_bin AND BINARY p.senha_hash=BINARY c.senha_hash
+      SET c.senha_hash='!', c.email_confirmado=0, c.versao_sessao=c.versao_sessao+1
+      WHERE c.senha_hash <> '!'`);
+    await conn.query(`INSERT INTO contas_clientes (email,nome,senha_hash,email_confirmado)
+      SELECT LOWER(TRIM(email)) COLLATE utf8mb4_bin, MIN(nome), '!', 0
+      FROM clientes GROUP BY LOWER(TRIM(email)) COLLATE utf8mb4_bin
+      ON DUPLICATE KEY UPDATE contas_clientes.id=contas_clientes.id`);
     // Somente cria a primeira conta configurada; nunca redefine uma senha já cadastrada.
     const cfg = require('../config/env');
     if (cfg.supremo.email && cfg.supremo.senhaHash) {

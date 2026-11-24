@@ -18,9 +18,9 @@
 
   const ehJL = (m) => String(m).toUpperCase() === 'JOINLOJA';
   const palavra = () => '<span class="jl-palavra"><b>Join</b>Loja</span>';
-  function telaAuth({ marca = '', marcaSub = '', titulo, sub, corpo, rodape = '', telaCheia = false }) {
+  function telaAuth({ marca = '', marcaSub = '', titulo, sub, corpo, rodape = '', telaCheia = false, conta = false }) {
     return `
-    <div class="jl-auth ${telaCheia ? 'jl-auth--cheia' : ''} ${ehJL(marca) ? 'jl-auth--jl' : ''}">
+    <div class="jl-auth ${telaCheia ? 'jl-auth--cheia' : ''} ${ehJL(marca) ? 'jl-auth--jl' : ''} ${conta ? 'jl-conta' : ''}">
       <div class="jl-auth-visual" aria-hidden="true">
         <div class="jl-auth-circulos">${ICONES_VISUAL.map((i) => `<div class="jl-auth-no"><i class="fa-solid ${i}"></i></div>`).join('')}</div>
         ${marca ? `<div class="jl-auth-marca">${ehJL(marca) ? `<img class="jl-auth-logo" src="assets/marca/logo-branca.png" alt="JoinLoja">` : `<strong>${esc(marca)}</strong>`}${marcaSub ? `<span>${esc(marcaSub)}</span>` : ''}</div>` : ''}
@@ -28,10 +28,11 @@
       <div class="jl-auth-lado">
         <div class="jl-auth-caixa">
           ${marca ? `<div class="jl-auth-marca-mobile">${ehJL(marca) ? '<img src="assets/marca/logo.png" alt="JoinLoja">' : esc(marca)}</div>` : ''}
-          <h1 class="jl-auth-titulo">${esc(titulo)}</h1>
+          <h1 class="jl-auth-titulo"${conta ? ' tabindex="-1"' : ''}>${esc(titulo)}</h1>
           <p class="jl-auth-sub">${esc(sub)}</p>
           ${corpo}
           ${rodape}
+          <div class="jl-auth-troca"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade e direitos sobre seus dados</a></div>
         </div>
       </div>
     </div>`;
@@ -63,11 +64,11 @@
     : faltando(s).length ? `A senha precisa ter: ${faltando(s).join(', ')}.` : '');
 
   // Campo de senha com botão de mostrar/esconder. regras:true mostra a lista que vai ficando verde.
-  function campoSenha({ name, label, placeholder = '', regras = false, autocomplete = 'current-password' }) {
+  function campoSenha({ name, label, id, placeholder = '', regras = false, autocomplete = 'current-password' }) {
     return `<div class="form-group">
-      <label class="form-label">${esc(label)}</label>
+      <label class="form-label"${id ? ` for="${esc(id)}"` : ''}>${esc(label)}</label>
       <div class="jl-senha">
-        <input class="form-input" type="password" name="${esc(name)}" required maxlength="72" placeholder="${esc(placeholder)}" autocomplete="${autocomplete}" ${regras ? 'data-senha-regras' : ''}>
+        <input class="form-input" type="password" name="${esc(name)}"${id ? ` id="${esc(id)}"` : ''} required maxlength="72" placeholder="${esc(placeholder)}" autocomplete="${autocomplete}" ${regras ? 'data-senha-regras' : ''}>
         <button type="button" class="jl-olho" onclick="JL.senha.alternar(this)" aria-label="Mostrar senha" title="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
       </div>
       ${regras ? `<ul class="jl-regras">${REGRAS.map(([, msg], i) => `<li data-regra="${i}"><i class="fa-solid fa-circle-xmark"></i> ${msg}</li>`).join('')}</ul>` : ''}
@@ -116,7 +117,7 @@
     return b.status === 200 ? { rua: b.json.street, bairro: b.json.neighborhood, cidade: b.json.city, uf: b.json.state } : null;
   }
 
-  // Campo de CEP pronto: máscara + busca automática + link dos Correios.
+  // O endereço também pode ser preenchido à mão, sem consultar serviços externos.
   // alvos = nomes dos campos do MESMO formulário que serão preenchidos: {rua, bairro, cidade, uf, foco}
   function campoCep({ name = 'cep', label = 'CEP', value = '', required = false, alvos = {} }) {
     const dados = Object.entries(alvos).map(([k, v]) => `data-cep-${k}="${esc(v)}"`).join(' ');
@@ -124,15 +125,17 @@
       <div class="jl-label-linha"><label class="form-label">${esc(label)}${required ? ' *' : ''}</label>${naoSeiCep()}</div>
       <input class="form-input" name="${esc(name)}" value="${esc(value)}" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code"
         data-mascara="cep" data-cep ${dados} ${required ? 'required pattern="\\d{5}-?\\d{3}" title="CEP com 8 números"' : ''}>
+      <button type="button" class="jl-nao-sei-cep" data-consultar-cep>Buscar endereço pelo CEP</button>
+      <small>Ao buscar, o CEP é enviado ao ViaCEP e, se necessário, à BrasilAPI. Você também pode preencher o endereço à mão.</small>
       <div class="jl-cep-status" aria-live="polite"></div>
     </div>`;
   }
 
-  async function aoDigitarCep(input) {
+  async function consultarEndereco(input) {
     const n = digitos(input.value);
     const status = input.parentElement.querySelector('.jl-cep-status');
     const msg = (t, tipo = '') => { if (status) { status.textContent = t; status.className = 'jl-cep-status ' + tipo; } };
-    if (n.length !== 8) { input.dataset.ultimo = ''; msg(''); return; }
+    if (n.length !== 8) { msg('Informe os oito números do CEP.', 'erro'); input.focus(); return; }
     if (input.dataset.ultimo === n) return;
     input.dataset.ultimo = n;
     msg('Buscando endereço...');
@@ -185,7 +188,15 @@
       if (novo !== el.value) el.value = novo;
     }
     if (el.hasAttribute('data-senha-regras')) atualizarRegras(el);
-    if (el.hasAttribute('data-cep')) aoDigitarCep(el);
+    if (el.hasAttribute('data-cep')) {
+      el.dataset.ultimo = '';
+      el.parentElement.querySelector('.jl-cep-status').textContent = '';
+    }
+  });
+
+  document.addEventListener('click', (ev) => {
+    const botao = ev.target.closest('[data-consultar-cep]');
+    if (botao) consultarEndereco(botao.parentElement.querySelector('[data-cep]'));
   });
 
   global.JL = {
